@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from src.models import AssetClass, AssetMetadata
 
 DEFAULT_UNIVERSE: list[AssetMetadata] = [
@@ -168,3 +171,52 @@ DEFAULT_UNIVERSE: list[AssetMetadata] = [
 def get_universe_map() -> dict[str, AssetMetadata]:
     """Return mapping of ticker -> AssetMetadata."""
     return {asset.ticker: asset for asset in DEFAULT_UNIVERSE}
+
+
+def load_universe(path: str | Path) -> dict[str, AssetMetadata]:
+    """Load custom asset universe metadata from a JSON list of AssetMetadata."""
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    assets = [AssetMetadata.model_validate(item) for item in raw]
+    return {a.ticker: a for a in assets}
+
+
+def infer_universe_from_tickers(
+    tickers: list[str],
+    base_universe: dict[str, AssetMetadata] | None = None,
+) -> dict[str, AssetMetadata]:
+    """Merge known universe metadata with inferred metadata for unseen out-of-sample tickers."""
+    known = dict(base_universe or get_universe_map())
+    merged: dict[str, AssetMetadata] = {}
+    for ticker in tickers:
+        if ticker in known:
+            merged[ticker] = known[ticker]
+            continue
+        upper = ticker.upper()
+        if any(tok in upper for tok in ("LIQUID", "TBILL", "CASH", "MMF")):
+            merged[ticker] = AssetMetadata(
+                ticker=ticker,
+                name=ticker,
+                asset_class=AssetClass.CASH_EQUIVALENT,
+                sector="money_market",
+                annual_drift=0.064,
+                annual_vol=0.01,
+            )
+        elif any(tok in upper for tok in ("BOND", "GSEC", "SDL", "TREASURY", "DEBT")):
+            merged[ticker] = AssetMetadata(
+                ticker=ticker,
+                name=ticker,
+                asset_class=AssetClass.BOND,
+                sector="fixed_income",
+                annual_drift=0.074,
+                annual_vol=0.055,
+            )
+        else:
+            merged[ticker] = AssetMetadata(
+                ticker=ticker,
+                name=ticker,
+                asset_class=AssetClass.EQUITY,
+                sector="general",
+                annual_drift=0.11,
+                annual_vol=0.22,
+            )
+    return merged

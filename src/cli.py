@@ -10,6 +10,7 @@ from pathlib import Path
 from src.market.clients import generate_50_clients, load_clients, save_clients
 from src.market.data_feed import MarketDataFeed
 from src.market.generator import generate_market_data
+from src.market.universe import get_universe_map, infer_universe_from_tickers, load_universe
 from src.reporting.dashboard import generate_dashboard
 from src.simulation.engine import SimulationEngine
 
@@ -18,6 +19,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Autonomous Multi-Agent Portfolio Management System")
     parser.add_argument("--market-data", default="data/market_data.csv", help="Path to historical market CSV")
     parser.add_argument("--clients", default="data/clients_50.json", help="Path to client profiles JSON")
+    parser.add_argument("--universe", default=None, help="Optional path to custom asset universe JSON")
     parser.add_argument("--output", default="output", help="Directory for simulation artifacts")
     parser.add_argument("--days", type=int, default=504, help="Trading days if generating default market data")
     args = parser.parse_args()
@@ -32,8 +34,12 @@ def main() -> int:
 
     clients = load_clients(clients_path)
     feed = MarketDataFeed.from_csv(market_path)
+    if args.universe:
+        universe = load_universe(args.universe)
+    else:
+        universe = infer_universe_from_tickers(feed.tickers, get_universe_map())
 
-    engine = SimulationEngine(clients=clients, feed=feed, output_dir=args.output)
+    engine = SimulationEngine(clients=clients, feed=feed, universe=universe, output_dir=args.output)
     summary = engine.run()
     dash_path = generate_dashboard(args.output, summary)
 

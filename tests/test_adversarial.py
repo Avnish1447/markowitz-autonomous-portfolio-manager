@@ -120,3 +120,35 @@ def test_out_of_sample_randomized_market(tmp_path) -> None:
     assert summary["executed_compliance_breaches"] == 0
     assert summary["total_final_aum"] > 0
     assert np.isfinite(summary["avg_sharpe_ratio"])
+
+
+def test_custom_universe_and_unseen_tickers(tmp_path) -> None:
+    import json
+    import pandas as pd
+    from src.market.universe import infer_universe_from_tickers, load_universe
+
+    dates = pd.bdate_range("2025-01-01", periods=30).strftime("%Y-%m-%d")
+    df = pd.DataFrame({
+        "date": dates,
+        "AAPL": np.linspace(200.0, 225.0, 30),
+        "MSFT": np.linspace(400.0, 430.0, 30),
+        "US10Y_BOND": np.linspace(100.0, 102.0, 30),
+        "TBILL_LIQUID": np.linspace(100.0, 100.5, 30),
+    })
+    feed = MarketDataFeed(df)
+    inferred = infer_universe_from_tickers(feed.tickers)
+    assert inferred["US10Y_BOND"].asset_class.value == "BOND"
+    assert inferred["TBILL_LIQUID"].asset_class.value == "CASH_EQUIVALENT"
+    assert inferred["AAPL"].asset_class.value == "EQUITY"
+
+    uni_path = tmp_path / "universe.json"
+    uni_path.write_text(
+        json.dumps([m.model_dump(mode="json") for m in inferred.values()]),
+        encoding="utf-8",
+    )
+    loaded = load_universe(uni_path)
+    clients = generate_50_clients(seed=42)[:5]
+    engine = SimulationEngine(clients=clients, feed=feed, universe=loaded, output_dir=tmp_path)
+    summary = engine.run()
+    assert summary["executed_compliance_breaches"] == 0
+    assert summary["total_orders_filled"] > 0

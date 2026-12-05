@@ -51,8 +51,9 @@ When `GEMINI_API_KEY` is omitted, the system seamlessly runs in deterministic qu
 
 ### External Out-of-Sample Data
 ```bash
-.venv/bin/python -m src.cli --market-data path/to/out_of_sample.csv --clients path/to/clients.json --output output
+.venv/bin/python -m src.cli --market-data path/to/out_of_sample.csv --clients path/to/clients.json --universe path/to/universe.json --output output
 ```
+If `--universe` is omitted, unseen tickers in `--market-data` automatically receive inferred asset-class metadata.
 
 ### Optional FastAPI Inspection Server
 ```bash
