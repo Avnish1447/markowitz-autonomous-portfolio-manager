@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600;6..96,700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" integrity="sha384-cCVCZkAjYNxaYKbM8lsArLznDF/SvMFr1jcZrvOpSTCa0W40ZAdLzHCEulnUa5i7" crossorigin="anonymous"></script>
   <style>
     :root {
       color-scheme: light;
@@ -643,8 +643,54 @@
       return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
     }
 
-    function fmtPayload(payload) {
+    function fmtPayload(payload, eventType) {
       if (!payload || typeof payload !== "object") return escapeHtml(String(payload ?? ""));
+
+      if (eventType === "DAILY_RESEARCH") {
+        const regime = escapeHtml(payload.regime || "UNKNOWN");
+        const source = escapeHtml(payload.source || "deterministic");
+        const missing = Array.isArray(payload.missing_tickers) && payload.missing_tickers.length
+          ? ` · Missing: ${escapeHtml(payload.missing_tickers.join(", "))}`
+          : "";
+        const rawSummary = String(payload.summary || "");
+        const summary = escapeHtml(rawSummary.replace(/^Regime=[^;]+;\s*missing=\d+;\s*/i, ""));
+        return `<strong>Regime:</strong> ${regime} · <strong>Engine:</strong> ${source}${missing}${summary ? `<br><span style="color:var(--muted)">${summary}</span>` : ""}`;
+      }
+
+      if (eventType === "ORDER_FILLED") {
+        const act = escapeHtml(payload.action || "");
+        const qty = Number(payload.quantity || 0).toFixed(2);
+        const ticker = escapeHtml(payload.ticker || "");
+        const price = fmtINR(payload.fill_price || 0);
+        const gross = fmtINR(payload.gross_amount || 0);
+        const fee = Number(payload.fee || 0).toFixed(2);
+        return `<strong>${act} ${qty} ${ticker}</strong> @ ${price} · Gross ${gross} · Fee ₹${fee}`;
+      }
+
+      if (eventType === "ORDER_BLOCKED") {
+        const act = escapeHtml(payload.action || "");
+        const ticker = escapeHtml(payload.ticker || "");
+        const violations = Array.isArray(payload.violations)
+          ? payload.violations.map(v => escapeHtml(v)).join("; ")
+          : "";
+        return `<strong>Blocked ${act} ${ticker}</strong>${violations ? ` — <span style="color:var(--red)">${violations}</span>` : ""}`;
+      }
+
+      if (eventType === "RISK_VETO") {
+        const scale = payload.recommended_scale != null ? `${Number(payload.recommended_scale).toFixed(2)}×` : "N/A";
+        const breaches = Array.isArray(payload.breaches)
+          ? payload.breaches.map(b => escapeHtml(b)).join("; ")
+          : "";
+        return `<strong>Equity Cap Scale:</strong> ${scale}${breaches ? ` — <span style="color:var(--amber)">${breaches}</span>` : ""}`;
+      }
+
+      if (eventType === "ORDER_FAILED") {
+        const act = escapeHtml(payload.action || "");
+        const ticker = escapeHtml(payload.ticker || "");
+        const reason = escapeHtml(payload.reason || "Execution failed");
+        return `<strong>Failed ${act} ${ticker}</strong> — <span style="color:var(--red)">${reason}</span>`;
+      }
+
       return escapeHtml(JSON.stringify(payload, null, 0));
     }
 
@@ -850,7 +896,7 @@
                 <td style="white-space:nowrap;">${escapeHtml(e.sim_date)}</td>
                 <td style="white-space:nowrap;">${escapeHtml(e.agent)}</td>
                 <td><span class="pill ${escapeHtml(e.event_type)}">${escapeHtml(e.event_type)}</span></td>
-                <td><pre class="payload">${fmtPayload(e.payload)}</pre></td>
+                <td><div class="payload">${fmtPayload(e.payload, e.event_type)}</div></td>
               </tr>
             `).join("")}
           </tbody>
@@ -886,7 +932,7 @@
             <td style="white-space:nowrap;"><strong>${escapeHtml(e.client_id)}</strong></td>
             <td style="white-space:nowrap;">${escapeHtml(e.agent)}</td>
             <td><span class="pill ${escapeHtml(e.event_type)}">${escapeHtml(e.event_type)}</span></td>
-            <td><pre class="payload">${fmtPayload(e.payload)}</pre></td>
+            <td><div class="payload">${fmtPayload(e.payload, e.event_type)}</div></td>
           </tr>
         `).join("");
       } catch (err) {

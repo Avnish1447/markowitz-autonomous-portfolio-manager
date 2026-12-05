@@ -55,10 +55,9 @@ class ResearchAgent:
         self._last_regime = snapshot.regime
 
         source = "deterministic"
-        market_summary = (
-            f"Regime={snapshot.regime.value}; missing={len(snapshot.missing_tickers)}; "
-            f"top_scored={sorted(asset_scores.items(), key=lambda x: x[1], reverse=True)[:3]}"
-        )
+        top_3 = sorted(asset_scores.items(), key=lambda x: x[1], reverse=True)[:3]
+        top_str = ", ".join(f"{t} ({s:+.3f})" for t, s in top_3)
+        market_summary = f"Top momentum/risk-adjusted assets: {top_str}"
         sector_outlook: dict[str, str] = {}
 
         if self.llm.is_enabled and (regime_changed or self._cached_llm_summary is None):
