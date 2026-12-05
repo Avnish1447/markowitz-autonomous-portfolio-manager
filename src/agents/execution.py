@@ -26,7 +26,11 @@ class ExecutionEngine:
         portfolio: PortfolioState,
         prices: dict[str, float],
     ) -> ExecutionReceipt:
-        if not compliance.approved:
+        if (
+            not compliance.approved
+            or compliance.order_id != order.order_id
+            or compliance.client_id != order.client_id
+        ):
             return ExecutionReceipt(
                 order_id=order.order_id,
                 client_id=order.client_id,
@@ -40,7 +44,7 @@ class ExecutionEngine:
                 slippage_cost=0.0,
                 net_cash_delta=0.0,
                 status=ExecutionStatus.REJECTED,
-                reason="; ".join(compliance.violations) or "Compliance rejected",
+                reason="; ".join(compliance.violations) or "Compliance rejected or mismatched order",
             )
 
         market_price = prices.get(order.ticker, 0.0)

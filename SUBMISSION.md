@@ -35,10 +35,10 @@ Guaranteed invariants verified in `tests/test_invariants.py` and `tests/test_adv
 
 ## 6. Empirical Benchmarks & Performance Metrics
 Measured locally (Python 3.12, deterministic fallback mode, 50 clients × 504 trading days, 4-regime synthetic Cholesky market data):
-- **Execution Time:** `35.093s` (10/10 `pytest` tests in `38.98s`).
-- **Aggregate AUM:** ₹114,300,000 → ₹134,042,525.66 (**+17.27%** total return).
-- **Risk Metrics:** Avg Sharpe Ratio `0.182` (6% risk-free baseline); Avg Max Drawdown `8.93%`.
-- **Execution & Compliance:** `13,767` orders filled, `750` orders blocked by `ComplianceEngine`, `1,056` `RiskAgent` vetoes, `0` failed orders, **`0` executed compliance breaches**.
+- **Execution Time:** `23.648s` (10/10 `pytest` tests in `26.01s`).
+- **Aggregate AUM:** ₹114,300,000 → ₹135,784,267.29 (**+18.8%** total return).
+- **Risk Metrics:** Avg Sharpe Ratio `0.229` (6% risk-free baseline); Avg Max Drawdown `8.49%`.
+- **Execution & Compliance:** `14,091` orders filled, `625` orders blocked by `ComplianceEngine`, `1,054` `RiskAgent` vetoes, `0` failed orders, **`0` executed compliance breaches**.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 - **Trade-off:** Single-process SQLite + in-memory vectorized NumPy/SciPy prioritizes zero-ops reproducibility and <3-minute container execution over distributed workers.

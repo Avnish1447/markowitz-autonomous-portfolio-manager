@@ -35,8 +35,8 @@ def compute_client_metrics(
     nav_series: list[float],
     risk_free_annual: float = 0.06,
 ) -> dict[str, Any]:
-    arr = np.array(nav_series, dtype=float)
-    init_val = float(arr[0])
+    init_val = float(client.initial_capital)
+    arr = np.concatenate(([init_val], np.array(nav_series, dtype=float)))
     final_val = float(arr[-1])
     total_return = (final_val / init_val) - 1.0
 

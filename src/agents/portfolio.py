@@ -113,7 +113,7 @@ class PortfolioAgent:
             method="SLSQP",
             bounds=bounds,
             constraints=constraints,
-            options={"maxiter": 40, "ftol": 1e-5},
+            options={"maxiter": 25, "ftol": 1e-4},
         )
 
         if res.success and np.all(np.isfinite(res.x)):

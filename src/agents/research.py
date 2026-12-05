@@ -76,6 +76,9 @@ class ResearchAgent:
                 if isinstance(raw_outlook, dict):
                     self._cached_sector_outlook = {str(k): str(v) for k, v in raw_outlook.items()}
                 source = "gemini"
+            else:
+                self._cached_llm_summary = None
+                self._cached_sector_outlook = {}
 
         if self._cached_llm_summary:
             market_summary = self._cached_llm_summary
