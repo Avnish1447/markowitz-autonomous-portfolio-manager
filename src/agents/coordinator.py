@@ -96,8 +96,11 @@ class Coordinator:
         receipts: list[ExecutionReceipt] = []
         blocks = 0
 
+        val_prices = snapshot.valuation_prices or snapshot.prices
         for order in orders:
-            comp = self.compliance.validate(order, client, portfolio, snapshot.prices)
+            comp = self.compliance.validate(
+                order, client, portfolio, snapshot.prices, valuation_prices=val_prices
+            )
             if not comp.approved:
                 blocks += 1
                 events.append(
@@ -130,8 +133,19 @@ class Coordinator:
                         payload=receipt.model_dump(mode="json"),
                     )
                 )
+            elif receipt.status == ExecutionStatus.FAILED:
+                events.append(
+                    AuditEvent(
+                        event_id=f"EVT-{uuid.uuid4().hex[:10]}",
+                        sim_date=snapshot.date,
+                        client_id=client.client_id,
+                        agent="ExecutionEngine",
+                        event_type="ORDER_FAILED",
+                        payload=receipt.model_dump(mode="json"),
+                    )
+                )
 
-        nav = portfolio.total_value(snapshot.prices)
+        nav = portfolio.total_value(val_prices)
         return DayClientOutcome(
             client_id=client.client_id,
             date=snapshot.date,

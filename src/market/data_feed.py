@@ -19,13 +19,18 @@ class MarketDataFeed:
     def __init__(self, df: pd.DataFrame) -> None:
         if "date" not in df.columns:
             raise ValueError("Market data CSV must contain a 'date' column.")
+        if df.empty:
+            raise ValueError("Market data DataFrame must contain at least one row.")
         clean = df.copy()
-        clean["date"] = clean["date"].astype(str)
+        clean["date"] = pd.to_datetime(clean["date"]).dt.strftime("%Y-%m-%d")
         clean = clean.sort_values("date").reset_index(drop=True)
         self._df = clean
         self._dates: list[str] = clean["date"].tolist()
         self._tickers: list[str] = [c for c in clean.columns if c != "date"]
+        for t in self._tickers:
+            self._df[t] = pd.to_numeric(self._df[t], errors="coerce")
         self._cursor_idx: int = 0
+        self._last_known_prices: dict[str, float] = {}
 
     @classmethod
     def from_csv(cls, path: str | Path) -> "MarketDataFeed":
@@ -70,23 +75,29 @@ class MarketDataFeed:
         missing_tickers: list[str] = []
         for t in self._tickers:
             val = row[t]
-            if pd.isna(val) or float(val) <= 0:
+            if pd.isna(val) or not np.isfinite(float(val)) or float(val) <= 0:
                 missing_tickers.append(t)
             else:
-                prices[t] = float(val)
+                fval = float(val)
+                prices[t] = fval
+                self._last_known_prices[t] = fval
+
+        valuation_prices = dict(self._last_known_prices)
+        valuation_prices.update(prices)
 
         daily_returns: dict[str, float] = {}
         if idx > 0:
             prev_row = self._df.iloc[idx - 1]
             for t in prices:
                 prev_val = prev_row[t]
-                if not pd.isna(prev_val) and float(prev_val) > 0:
+                if not pd.isna(prev_val) and np.isfinite(float(prev_val)) and float(prev_val) > 0:
                     daily_returns[t] = (prices[t] / float(prev_val)) - 1.0
 
         regime = self._detect_regime(idx)
         return MarketSnapshot(
             date=date,
             prices=prices,
+            valuation_prices=valuation_prices,
             daily_returns=daily_returns,
             missing_tickers=missing_tickers,
             regime=regime,
@@ -95,14 +106,18 @@ class MarketDataFeed:
     def _detect_regime(self, idx: int) -> MarketRegime:
         if idx < 20:
             return MarketRegime.SIDEWAYS
-        window = self._df.iloc[max(0, idx - 20) : idx + 1]
-        eq_cols = [c for c in self._tickers if c.endswith("_EQ")]
-        if not eq_cols:
-            eq_cols = self._tickers
-        eq_index = window[eq_cols].mean(axis=1, skipna=True)
-        if len(eq_index) < 2 or eq_index.iloc[0] <= 0:
+        start_idx = max(0, idx - 20)
+        start_row = self._df.iloc[start_idx]
+        end_row = self._df.iloc[idx]
+        eq_cols = [c for c in self._tickers if c.endswith("_EQ")] or self._tickers
+        rets: list[float] = []
+        for c in eq_cols:
+            p0, p1 = start_row[c], end_row[c]
+            if not pd.isna(p0) and not pd.isna(p1) and np.isfinite(float(p0)) and np.isfinite(float(p1)) and float(p0) > 0 and float(p1) > 0:
+                rets.append((float(p1) / float(p0)) - 1.0)
+        if not rets:
             return MarketRegime.SIDEWAYS
-        ret_20d = float((eq_index.iloc[-1] / eq_index.iloc[0]) - 1.0)
+        ret_20d = float(np.mean(rets))
         if ret_20d <= -0.08:
             return MarketRegime.CRASH
         if ret_20d <= -0.025:

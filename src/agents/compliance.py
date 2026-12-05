@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from src.models import (
     AssetClass,
     AssetMetadata,
@@ -35,9 +37,11 @@ class ComplianceEngine:
         client: ClientProfile,
         portfolio: PortfolioState,
         prices: dict[str, float],
+        valuation_prices: dict[str, float] | None = None,
     ) -> ComplianceResult:
         violations: list[str] = []
         checked_rules: list[str] = [
+            "CLIENT_PORTFOLIO_MATCH",
             "UNIVERSE_AND_PRICE",
             "RESTRICTED_TICKER",
             "RESTRICTED_SECTOR",
@@ -47,6 +51,20 @@ class ComplianceEngine:
             "SECTOR_CAP",
             "ASSET_CLASS_BOUNDS",
         ]
+
+        if order.client_id != client.client_id or portfolio.client_id != client.client_id:
+            violations.append(
+                f"Client ID mismatch: order={order.client_id}, client={client.client_id}, portfolio={portfolio.client_id}."
+            )
+            return ComplianceResult(
+                approved=False,
+                order_id=order.order_id,
+                client_id=client.client_id,
+                violations=violations,
+                checked_rules=checked_rules,
+            )
+
+        val_prices = valuation_prices if valuation_prices is not None else prices
 
         # 1. Universe & valid market price
         asset = self.universe.get(order.ticker)
@@ -61,8 +79,8 @@ class ComplianceEngine:
             )
 
         price = prices.get(order.ticker, 0.0)
-        if price <= 0:
-            violations.append(f"Missing or non-positive market price for '{order.ticker}'.")
+        if not math.isfinite(price) or price <= 0 or not math.isfinite(order.quantity) or order.quantity <= 0:
+            violations.append(f"Missing, non-finite, or non-positive market price/quantity for '{order.ticker}'.")
             return ComplianceResult(
                 approved=False,
                 order_id=order.order_id,
@@ -95,7 +113,7 @@ class ComplianceEngine:
             )
 
         # Simulate post-trade portfolio state
-        total_val = portfolio.total_value(prices)
+        total_val = portfolio.total_value(val_prices)
         if total_val <= 0:
             violations.append("Portfolio total value is non-positive.")
             return ComplianceResult(
@@ -124,7 +142,9 @@ class ComplianceEngine:
             )
 
         post_total = post_cash + sum(
-            q * prices[t] for t, q in post_holdings.items() if q > 0 and t in prices
+            q * val_prices[t]
+            for t, q in post_holdings.items()
+            if q > 0 and t in val_prices and math.isfinite(val_prices[t]) and val_prices[t] > 0
         )
         if post_total > 0 and order.action == OrderAction.BUY:
             post_cash_pct = post_cash / post_total
@@ -144,9 +164,9 @@ class ComplianceEngine:
         # 7. Sector concentration cap (on BUY)
         if post_total > 0 and order.action == OrderAction.BUY:
             sector_val = sum(
-                q * prices[t]
+                q * val_prices[t]
                 for t, q in post_holdings.items()
-                if q > 0 and t in prices and self.universe[t].sector == asset.sector
+                if q > 0 and t in val_prices and t in self.universe and self.universe[t].sector == asset.sector
             )
             post_sector_pct = sector_val / post_total
             if post_sector_pct > client.max_sector_pct + 1e-4:
@@ -158,9 +178,9 @@ class ComplianceEngine:
         if post_total > 0 and order.action == OrderAction.BUY:
             if asset.asset_class == AssetClass.EQUITY:
                 eq_val = sum(
-                    q * prices[t]
+                    q * val_prices[t]
                     for t, q in post_holdings.items()
-                    if q > 0 and t in prices and self.universe[t].asset_class == AssetClass.EQUITY
+                    if q > 0 and t in val_prices and t in self.universe and self.universe[t].asset_class == AssetClass.EQUITY
                 )
                 if (eq_val / post_total) > client.equity_bounds[1] + 1e-4:
                     violations.append(
@@ -168,9 +188,9 @@ class ComplianceEngine:
                     )
             elif asset.asset_class == AssetClass.BOND:
                 bd_val = sum(
-                    q * prices[t]
+                    q * val_prices[t]
                     for t, q in post_holdings.items()
-                    if q > 0 and t in prices and self.universe[t].asset_class == AssetClass.BOND
+                    if q > 0 and t in val_prices and t in self.universe and self.universe[t].asset_class == AssetClass.BOND
                 )
                 if (bd_val / post_total) > client.bond_bounds[1] + 1e-4:
                     violations.append(

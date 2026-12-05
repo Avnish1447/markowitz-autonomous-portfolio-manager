@@ -14,13 +14,14 @@ def generate_dashboard(output_dir: str | Path, summary: dict[str, Any]) -> Path:
     aum_df = pd.read_csv(out / "aum_curve.csv")
     clients_df = pd.read_csv(out / "client_reports.csv")
 
+    num_clients = summary.get("num_clients", len(clients_df))
     fig = make_subplots(
         rows=2,
         cols=2,
         subplot_titles=(
-            "Aggregate AUM Across 50 Accounts (2-Year Horizon)",
+            f"Aggregate AUM Across {num_clients} Accounts (2-Year Horizon)",
             "Risk-Return Profile by Client Tier",
-            "Total Return Distribution (%) Across 50 Clients",
+            f"Total Return Distribution (%) Across {num_clients} Clients",
             "Max Drawdown (%) by Risk Tolerance",
         ),
         vertical_spacing=0.14,
@@ -83,7 +84,7 @@ def generate_dashboard(output_dir: str | Path, summary: dict[str, Any]) -> Path:
         )
 
     title_text = (
-        f"Autonomous Portfolio Management System (50 Clients | {summary['num_trading_days']} Days) — "
+        f"Autonomous Portfolio Management System ({num_clients} Clients | {summary['num_trading_days']} Days) — "
         f"Return: {summary['aggregate_return_pct']}% | Avg Sharpe: {summary['avg_sharpe_ratio']} | "
         f"Compliance Breaches: {summary['executed_compliance_breaches']}"
     )
@@ -95,5 +96,5 @@ def generate_dashboard(output_dir: str | Path, summary: dict[str, Any]) -> Path:
     )
 
     dashboard_path = out / "dashboard.html"
-    fig.write_html(str(dashboard_path), include_plotlyjs="cdn")
+    fig.write_html(str(dashboard_path), include_plotlyjs=True)
     return dashboard_path

@@ -49,3 +49,7 @@ def test_frontend_and_api_endpoints(tmp_path: Path, monkeypatch) -> None:
     res_c1 = client.get("/clients/C001/events?limit=10")
     assert res_c1.status_code == 200
     assert len(res_c1.json()) > 0
+
+    # Verify limit bounds reject negative/excessive limits
+    assert client.get("/events?limit=-1").status_code == 422
+    assert client.get("/events?limit=5000").status_code == 422

@@ -36,6 +36,7 @@ class ResearchAgent:
                 continue
 
             series = hist[ticker].dropna().astype(float)
+            series = series[series > 0]
             if len(series) < 5:
                 asset_scores[ticker] = meta.annual_drift
                 continue
@@ -46,6 +47,8 @@ class ResearchAgent:
             mom_60 = float((series.iloc[-1] / series.iloc[0]) - 1.0)
             # Risk-adjusted momentum + prior drift
             raw_score = 0.5 * meta.annual_drift + 0.35 * mom_20 + 0.15 * mom_60 - 0.15 * ann_vol
+            if not np.isfinite(raw_score):
+                raw_score = meta.annual_drift
             asset_scores[ticker] = round(float(raw_score), 5)
 
         regime_changed = self._last_regime != snapshot.regime
@@ -83,6 +86,8 @@ class ResearchAgent:
         if self._cached_llm_summary:
             market_summary = self._cached_llm_summary
             sector_outlook = self._cached_sector_outlook
+            if source == "deterministic":
+                source = "gemini_cached"
 
         return ResearchReport(
             date=snapshot.date,

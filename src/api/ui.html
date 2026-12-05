@@ -4,179 +4,550 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Autonomous Portfolio Management System — Yubi P5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600;6..96,700&display=swap" rel="stylesheet" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #121826;
-      --panel-2: #192234;
-      --border: #253047;
-      --text: #e6edf7;
-      --muted: #8b9bb4;
-      --accent: #3b82f6;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      color-scheme: light;
+      --navy: #1F2A44;
+      --navy-2: #2A3859;
+      --beige: #E8DCC8;
+      --gold: #C6A75E;
+      --gold-deep: #7D5E1E;
+      --bg: #F4EFE6;
+      --panel: #FCF9F4;
+      --panel-2: #EFE7DA;
+      --border: #D9CEBC;
+      --border-strong: #BFB098;
+      --text: #1F2A44;
+      --muted: #505D75;
+      --green: #0F766E;
+      --amber: #B45309;
+      --red: #B91C1C;
+      --radius: 10px;
+      --serif: "Bodoni Moda", "Didot", "Bodoni MT", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --transition: 160ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::selection {
+      background: rgba(198, 167, 94, 0.32);
+      color: var(--navy);
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
+
+    :focus-visible {
+      outline: 2px solid var(--navy);
+      outline-offset: 2px;
+    }
+
+    header :focus-visible,
+    nav :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    /* Subtle warm-stone scrollbars */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+
+    /* Committed Navy Shell */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 16px 28px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+      gap: 20px;
+      padding: 20px 32px;
+      background: var(--navy);
+      color: var(--beige);
+      border-bottom: 1px solid rgba(198, 167, 94, 0.28);
     }
-    header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+
+    header h1 {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      color: #FBF7F0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    header .subtitle {
+      font-family: var(--sans);
+      color: var(--beige);
+      font-weight: 400;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      opacity: 0.88;
+    }
+
     header .badge {
-      padding: 5px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
-      background: rgba(16, 185, 129, 0.14);
-      color: var(--green);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: rgba(232, 220, 200, 0.10);
+      color: var(--beige);
+      border: 1px solid rgba(198, 167, 94, 0.55);
+      font-variant-numeric: tabular-nums;
     }
+
+    header .badge.danger {
+      background: rgba(185, 28, 28, 0.22);
+      color: #FEE2E2;
+      border-color: rgba(248, 113, 113, 0.6);
+    }
+
+    header .badge.loading {
+      opacity: 0.8;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    header .badge.danger .status-dot {
+      background: #FCA5A5;
+    }
+
     nav {
       display: flex;
-      gap: 8px;
-      padding: 12px 28px;
-      background: var(--panel);
+      gap: 6px;
+      padding: 0 32px;
+      background: var(--navy);
       border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
+
     nav button {
+      position: relative;
       background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      padding: 8px 16px;
-      border-radius: 8px;
+      color: rgba(232, 220, 200, 0.74);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 12px 16px;
+      font-family: var(--sans);
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
+      white-space: nowrap;
+      transition: color var(--transition), border-color var(--transition), background var(--transition);
     }
+
+    nav button:hover:not(.active) {
+      color: #FBF7F0;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
     nav button.active {
-      background: var(--panel-2);
-      color: var(--text);
-      border-color: var(--border);
+      color: #FBF7F0;
+      font-weight: 600;
+      border-bottom-color: var(--gold);
     }
-    main { padding: 24px 28px; max-width: 1440px; margin: 0 auto; }
-    .hidden { display: none; }
+
+    main {
+      padding: 28px 32px 44px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .hidden { display: none !important; }
+
+    .error-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      border-radius: var(--radius);
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: var(--red);
+      font-size: 13px;
+    }
+
+    .btn-retry {
+      background: var(--navy);
+      color: var(--beige);
+      border: 1px solid var(--navy);
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--transition);
+    }
+    .btn-retry:hover { background: var(--navy-2); }
+
+    /* KPI Ledger Strip */
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 14px;
       margin-bottom: 22px;
     }
+
     .kpi {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(31, 42, 68, 0.04);
+      transition: border-color var(--transition), box-shadow var(--transition);
     }
-    .kpi .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .kpi .val { font-size: 22px; font-weight: 700; }
-    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .kpi:hover {
+      border-color: var(--gold);
+      box-shadow: 0 4px 14px rgba(31, 42, 68, 0.07);
+    }
+
+    .kpi .label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi .val {
+      font-family: var(--serif);
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--navy);
+    }
+
+    .kpi .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi.skeleton .val,
+    .kpi.skeleton .sub {
+      background: var(--panel-2);
+      color: transparent;
+      border-radius: 4px;
+      user-select: none;
+    }
+
     .grid-2 {
       display: grid;
       grid-template-columns: 1.2fr 1fr;
-      gap: 16px;
+      gap: 18px;
     }
-    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(31, 42, 68, 0.04);
+      min-width: 0;
     }
-    .card h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text); }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td {
-      text-align: left;
-      padding: 9px 10px;
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
-    th { color: var(--muted); font-weight: 600; font-size: 12px; }
-    tr.clickable:hover { background: var(--panel-2); cursor: pointer; }
-    tr.selected { background: rgba(59, 130, 246, 0.14); }
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 11px;
+
+    .card h2 {
+      font-family: var(--serif);
+      font-size: 17px;
       font-weight: 600;
+      color: var(--navy);
+      letter-spacing: -0.01em;
     }
-    .pill.LOW { background: rgba(16, 185, 129, 0.15); color: var(--green); }
-    .pill.MODERATE { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
-    .pill.HIGH { background: rgba(239, 68, 68, 0.15); color: var(--red); }
-    .pill.ORDER_FILLED { background: rgba(16, 185, 129, 0.15); color: var(--green); }
-    .pill.ORDER_BLOCKED { background: rgba(239, 68, 68, 0.15); color: var(--red); }
-    .pill.RISK_VETO { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
-    .pill.DAILY_RESEARCH { background: rgba(59, 130, 246, 0.15); color: var(--accent); }
+
+    .card .meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
     .controls {
       display: flex;
       gap: 10px;
       margin-bottom: 14px;
       flex-wrap: wrap;
     }
+
     input, select {
       background: var(--panel-2);
-      color: var(--text);
+      color: var(--navy);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 12px;
+      padding: 8px 12px;
       font-size: 13px;
+      font-family: var(--sans);
+      transition: border-color var(--transition), background var(--transition);
     }
-    .scroll { max-height: 540px; overflow-y: auto; }
-    pre {
+
+    input { flex: 1 1 200px; min-width: 0; }
+    input::placeholder { color: var(--muted); opacity: 1; }
+    input:hover, select:hover { border-color: var(--border-strong); }
+    input:focus, select:focus {
+      border-color: var(--navy);
+      background: var(--panel);
+      outline: none;
+    }
+
+    .scroll {
+      max-height: 540px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--panel-2);
+      color: var(--navy);
+      font-weight: 600;
       font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    th.num, td.num { text-align: right; white-space: nowrap; }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    tr.clickable {
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    tr.clickable:hover { background: var(--panel-2); }
+    tr.clickable:focus-visible {
+      outline: 2px solid var(--navy);
+      outline-offset: -2px;
+    }
+    tr.selected {
+      background: rgba(198, 167, 94, 0.20);
+    }
+    tr.selected:hover {
+      background: rgba(198, 167, 94, 0.28);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .pill.LOW {
+      background: rgba(15, 118, 110, 0.10);
+      color: var(--green);
+      border-color: rgba(15, 118, 110, 0.25);
+    }
+    .pill.MODERATE {
+      background: rgba(198, 167, 94, 0.20);
+      color: var(--gold-deep);
+      border-color: rgba(198, 167, 94, 0.48);
+    }
+    .pill.HIGH {
+      background: rgba(185, 28, 28, 0.10);
+      color: var(--red);
+      border-color: rgba(185, 28, 28, 0.25);
+    }
+    .pill.ORDER_FILLED {
+      background: rgba(15, 118, 110, 0.10);
+      color: var(--green);
+      border-color: rgba(15, 118, 110, 0.25);
+    }
+    .pill.ORDER_BLOCKED {
+      background: rgba(185, 28, 28, 0.10);
+      color: var(--red);
+      border-color: rgba(185, 28, 28, 0.25);
+    }
+    .pill.RISK_VETO {
+      background: rgba(180, 83, 9, 0.10);
+      color: var(--amber);
+      border-color: rgba(180, 83, 9, 0.25);
+    }
+    .pill.DAILY_RESEARCH {
+      background: rgba(31, 42, 68, 0.08);
+      color: var(--navy);
+      border-color: rgba(31, 42, 68, 0.22);
+    }
+
+    pre.payload {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
       color: var(--muted);
       white-space: pre-wrap;
       word-break: break-word;
+    }
+
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .chart-box { height: 360px; width: 100%; }
+
+    @media (max-width: 960px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 16px;
+      }
+      header h1 { font-size: 20px; gap: 4px; }
+      header .subtitle { font-size: 12px; }
+      nav { padding: 0 16px; }
+      main { padding: 16px 16px 28px; }
+      .kpis {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .kpi { padding: 12px 14px; }
+      .kpi .val { font-size: 20px; }
+      .card { padding: 14px; }
+      .card-head { flex-direction: column; gap: 2px; }
+      .chart-box { height: 290px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Autonomous Portfolio Management System <span style="color:var(--muted);font-weight:400;">| 50 Accounts · 2-Year Horizon</span></h1>
-    <div class="badge" id="compliance-badge">Loading...</div>
+    <h1>
+      Autonomous Portfolio Management System
+      <span class="subtitle">50 Accounts · 2-Year Horizon</span>
+    </h1>
+    <div class="badge loading" id="compliance-badge" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="compliance-badge-text">Loading simulation…</span>
+    </div>
   </header>
 
-  <nav>
-    <button class="active" onclick="switchTab('overview', this)">Overview & Performance</button>
-    <button onclick="switchTab('clients', this)">50 Client Accounts</button>
-    <button onclick="switchTab('agents', this)">AI Agent & Compliance Monitor</button>
+  <nav role="tablist" aria-label="Dashboard sections">
+    <button role="tab" aria-selected="true" aria-controls="tab-overview" id="btn-tab-overview" class="active" onclick="switchTab('overview', this)">Overview &amp; Performance</button>
+    <button role="tab" aria-selected="false" aria-controls="tab-clients" id="btn-tab-clients" onclick="switchTab('clients', this)">50 Client Accounts</button>
+    <button role="tab" aria-selected="false" aria-controls="tab-agents" id="btn-tab-agents" onclick="switchTab('agents', this)">AI Agent &amp; Compliance Monitor</button>
   </nav>
 
   <main>
+    <div id="error-banner" class="error-banner hidden" role="alert">
+      <span id="error-message">Unable to load simulation results. Run <code>make run</code> and retry.</span>
+      <button type="button" class="btn-retry" onclick="init()">Retry</button>
+    </div>
+
     <!-- OVERVIEW TAB -->
-    <section id="tab-overview">
-      <div class="kpis" id="kpi-grid"></div>
+    <section id="tab-overview" role="tabpanel" aria-labelledby="btn-tab-overview">
+      <div class="kpis" id="kpi-grid">
+        <div class="kpi skeleton"><div class="label">Total Final AUM</div><div class="val">₹00,00,00,000</div><div class="sub">Loading…</div></div>
+        <div class="kpi skeleton"><div class="label">Aggregate Return</div><div class="val">00.0%</div><div class="sub">Loading…</div></div>
+        <div class="kpi skeleton"><div class="label">Avg Sharpe Ratio</div><div class="val">0.000</div><div class="sub">Loading…</div></div>
+        <div class="kpi skeleton"><div class="label">Orders Filled</div><div class="val">00,000</div><div class="sub">Loading…</div></div>
+        <div class="kpi skeleton"><div class="label">Compliance Blocks</div><div class="val">000</div><div class="sub">Loading…</div></div>
+        <div class="kpi skeleton"><div class="label">RiskAgent Vetoes</div><div class="val">0,000</div><div class="sub">Loading…</div></div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
-          <h2>Aggregate AUM Curve (50 Clients · 504 Trading Days)</h2>
-          <div id="chart-aum" style="height:360px;"></div>
+          <div class="card-head">
+            <h2>Aggregate AUM Curve</h2>
+            <span class="meta">50 Clients · 504 Trading Days</span>
+          </div>
+          <div id="chart-aum" class="chart-box"></div>
         </div>
         <div class="card">
-          <h2>Risk-Return Profile Across 50 Accounts</h2>
-          <div id="chart-scatter" style="height:360px;"></div>
+          <div class="card-head">
+            <h2>Risk-Return Profile Across 50 Accounts</h2>
+            <span class="meta">CAGR vs. Annualized Vol</span>
+          </div>
+          <div id="chart-scatter" class="chart-box"></div>
         </div>
       </div>
     </section>
 
     <!-- CLIENTS TAB -->
-    <section id="tab-clients" class="hidden">
+    <section id="tab-clients" role="tabpanel" aria-labelledby="btn-tab-clients" class="hidden">
       <div class="grid-2">
         <div class="card">
-          <h2>Client Portfolios</h2>
+          <div class="card-head">
+            <h2>Client Portfolios</h2>
+            <span class="meta" id="clients-count">50 accounts</span>
+          </div>
           <div class="controls">
-            <input id="client-search" type="text" placeholder="Filter by Client ID (e.g. C001)..." oninput="renderClientsTable()" />
-            <select id="tier-filter" onchange="renderClientsTable()">
+            <input id="client-search" type="text" aria-label="Filter by Client ID" placeholder="Filter by Client ID (e.g. C001)…" oninput="renderClientsTable()" />
+            <select id="tier-filter" aria-label="Filter by Risk Tier" onchange="renderClientsTable()">
               <option value="">All Risk Tiers</option>
               <option value="LOW">LOW</option>
               <option value="MODERATE">MODERATE</option>
@@ -189,11 +560,11 @@
                 <tr>
                   <th>Client</th>
                   <th>Tier</th>
-                  <th>Initial (₹)</th>
-                  <th>Final (₹)</th>
-                  <th>Return</th>
-                  <th>Sharpe</th>
-                  <th>Max DD</th>
+                  <th class="num">Initial (₹)</th>
+                  <th class="num">Final (₹)</th>
+                  <th class="num">Return</th>
+                  <th class="num">Sharpe</th>
+                  <th class="num">Max DD</th>
                 </tr>
               </thead>
               <tbody id="clients-tbody"></tbody>
@@ -201,27 +572,35 @@
           </div>
         </div>
         <div class="card">
-          <h2 id="client-detail-title">Select a client to inspect agent & trade history</h2>
+          <div class="card-head">
+            <h2 id="client-detail-title">Select a client to inspect agent &amp; trade history</h2>
+            <span class="meta" id="client-events-count"></span>
+          </div>
           <div class="scroll" id="client-events-box">
-            <p style="color:var(--muted);font-size:13px;">Click any row on the left to view RiskAgent vetoes, ComplianceEngine blocks, and ExecutionEngine fills for that account.</p>
+            <div class="empty-state">
+              Select any client row on the left to inspect RiskAgent vetoes, ComplianceEngine blocks, and ExecutionEngine fills for that account.
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- AGENT MONITOR TAB -->
-    <section id="tab-agents" class="hidden">
+    <section id="tab-agents" role="tabpanel" aria-labelledby="btn-tab-agents" class="hidden">
       <div class="card">
-        <h2>Multi-Agent Coordination & Compliance Audit Stream</h2>
+        <div class="card-head">
+          <h2>Multi-Agent Coordination &amp; Compliance Audit Stream</h2>
+          <span class="meta" id="agent-events-count"></span>
+        </div>
         <div class="controls">
-          <select id="agent-filter" onchange="loadAgentEvents()">
+          <select id="agent-filter" aria-label="Filter by Agent" onchange="loadAgentEvents()">
             <option value="">All Agents</option>
             <option value="ResearchAgent">ResearchAgent</option>
             <option value="RiskAgent">RiskAgent</option>
             <option value="ComplianceEngine">ComplianceEngine</option>
             <option value="ExecutionEngine">ExecutionEngine</option>
           </select>
-          <select id="event-type-filter" onchange="loadAgentEvents()">
+          <select id="event-type-filter" aria-label="Filter by Event Type" onchange="loadAgentEvents()">
             <option value="">All Event Types</option>
             <option value="DAILY_RESEARCH">DAILY_RESEARCH</option>
             <option value="RISK_VETO">RISK_VETO</option>
@@ -251,131 +630,235 @@
     let allClients = [];
     let selectedClientId = null;
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function fmtINR(n) {
       return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    }
+
+    function fmtPayload(payload) {
+      if (!payload || typeof payload !== "object") return escapeHtml(String(payload ?? ""));
+      return escapeHtml(JSON.stringify(payload, null, 0));
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) {
+        let detail = `HTTP ${res.status}`;
+        try {
+          const body = await res.json();
+          if (body && body.detail) detail = body.detail;
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      return res.json();
     }
 
     function switchTab(name, btn) {
       document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
       document.getElementById("tab-" + name).classList.remove("hidden");
-      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
       btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      if (name === "overview" && window.Plotly) {
+        Plotly.Plots.resize("chart-aum");
+        Plotly.Plots.resize("chart-scatter");
+      }
       if (name === "agents") loadAgentEvents();
     }
 
     async function init() {
-      const [summary, clients, aumCurve] = await Promise.all([
-        fetch("/summary").then(r => r.json()),
-        fetch("/clients").then(r => r.json()),
-        fetch("/aum-curve").then(r => r.json()),
-      ]);
-      allClients = clients;
-
+      const banner = document.getElementById("error-banner");
       const badge = document.getElementById("compliance-badge");
-      badge.textContent = `Compliance Breaches: ${summary.executed_compliance_breaches} | Mode: ${summary.llm_mode}`;
+      const badgeText = document.getElementById("compliance-badge-text");
+      banner.classList.add("hidden");
 
-      const kpis = [
-        { label: "Total Final AUM", val: fmtINR(summary.total_final_aum), sub: `Initial: ${fmtINR(summary.total_initial_aum)}` },
-        { label: "Aggregate Return", val: `${summary.aggregate_return_pct}%`, sub: `${summary.num_trading_days} trading days` },
-        { label: "Avg Sharpe Ratio", val: summary.avg_sharpe_ratio, sub: `Avg Max DD: ${summary.avg_max_drawdown_pct}%` },
-        { label: "Orders Filled", val: summary.total_orders_filled.toLocaleString(), sub: `Failed: ${summary.total_orders_failed}` },
-        { label: "Compliance Blocks", val: summary.total_orders_blocked_by_compliance.toLocaleString(), sub: `Executed Breaches: ${summary.executed_compliance_breaches}` },
-        { label: "RiskAgent Vetoes", val: summary.total_risk_vetoes.toLocaleString(), sub: `Runtime: ${summary.elapsed_seconds}s` },
-      ];
-      document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
-        <div class="kpi">
-          <div class="label">${k.label}</div>
-          <div class="val">${k.val}</div>
-          <div class="sub">${k.sub}</div>
-        </div>
-      `).join("");
+      try {
+        const [summary, clients, aumCurve] = await Promise.all([
+          fetchJson("/summary"),
+          fetchJson("/clients"),
+          fetchJson("/aum-curve"),
+        ]);
+        allClients = clients;
 
-      if (window.Plotly) {
-        Plotly.newPlot("chart-aum", [{
-          x: aumCurve.map(d => d.date),
-          y: aumCurve.map(d => d.total_aum),
-          type: "scatter",
-          mode: "lines",
-          line: { color: "#3b82f6", width: 2.5 },
-          fill: "tozeroy",
-          fillcolor: "rgba(59, 130, 246, 0.10)"
-        }], {
-          paper_bgcolor: "transparent",
-          plot_bgcolor: "transparent",
-          font: { color: "#8b9bb4" },
-          margin: { t: 10, r: 16, b: 40, l: 65 },
-          xaxis: { gridcolor: "#1e293b" },
-          yaxis: { gridcolor: "#1e293b" }
-        }, { responsive: true });
+        const breaches = Number(summary.executed_compliance_breaches || 0);
+        badge.classList.remove("loading", "danger");
+        if (breaches > 0) badge.classList.add("danger");
+        badgeText.textContent = `Compliance Breaches: ${breaches} · Mode: ${summary.llm_mode}`;
 
-        const tiers = ["LOW", "MODERATE", "HIGH"];
-        const colors = { LOW: "#10b981", MODERATE: "#f59e0b", HIGH: "#ef4444" };
-        Plotly.newPlot("chart-scatter", tiers.map(t => {
-          const sub = clients.filter(c => c.risk_tolerance === t);
-          return {
-            x: sub.map(c => c.annualized_vol_pct),
-            y: sub.map(c => c.cagr_pct),
-            text: sub.map(c => c.client_id),
-            name: t,
-            mode: "markers",
-            type: "scatter",
-            marker: { size: 10, color: colors[t], opacity: 0.85 }
+        const kpis = [
+          { label: "Total Final AUM", val: fmtINR(summary.total_final_aum), sub: `Initial: ${fmtINR(summary.total_initial_aum)}` },
+          { label: "Aggregate Return", val: `${summary.aggregate_return_pct}%`, sub: `${summary.num_trading_days} trading days` },
+          { label: "Avg Sharpe Ratio", val: summary.avg_sharpe_ratio, sub: `Avg Max DD: ${summary.avg_max_drawdown_pct}%` },
+          { label: "Orders Filled", val: Number(summary.total_orders_filled).toLocaleString("en-IN"), sub: `Failed: ${summary.total_orders_failed}` },
+          { label: "Compliance Blocks", val: Number(summary.total_orders_blocked_by_compliance).toLocaleString("en-IN"), sub: `Executed Breaches: ${breaches}` },
+          { label: "RiskAgent Vetoes", val: Number(summary.total_risk_vetoes).toLocaleString("en-IN"), sub: `Runtime: ${summary.elapsed_seconds}s` },
+        ];
+        document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+          <div class="kpi">
+            <div class="label">${escapeHtml(k.label)}</div>
+            <div class="val">${escapeHtml(k.val)}</div>
+            <div class="sub">${escapeHtml(k.sub)}</div>
+          </div>
+        `).join("");
+
+        if (window.Plotly) {
+          const baseFont = {
+            color: "#505D75",
+            family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+            size: 11
           };
-        }), {
-          paper_bgcolor: "transparent",
-          plot_bgcolor: "transparent",
-          font: { color: "#8b9bb4" },
-          margin: { t: 10, r: 16, b: 45, l: 50 },
-          xaxis: { title: "Annualized Vol (%)", gridcolor: "#1e293b" },
-          yaxis: { title: "CAGR (%)", gridcolor: "#1e293b" }
-        }, { responsive: true });
-      }
+          Plotly.newPlot("chart-aum", [{
+            x: aumCurve.map(d => d.date),
+            y: aumCurve.map(d => d.total_aum),
+            type: "scatter",
+            mode: "lines",
+            line: { color: "#1F2A44", width: 2.4 },
+            fill: "tozeroy",
+            fillcolor: "rgba(198, 167, 94, 0.16)",
+            hovertemplate: "%{x}<br><b>₹%{y:,.0f}</b><extra></extra>"
+          }], {
+            paper_bgcolor: "transparent",
+            plot_bgcolor: "transparent",
+            font: baseFont,
+            margin: { t: 8, r: 16, b: 36, l: 58 },
+            xaxis: { gridcolor: "#E7DEC9", zeroline: false },
+            yaxis: { gridcolor: "#E7DEC9", zeroline: false, tickprefix: "₹" }
+          }, { responsive: true, displayModeBar: false });
 
-      renderClientsTable();
+          const tiers = ["LOW", "MODERATE", "HIGH"];
+          const colors = { LOW: "#0F766E", MODERATE: "#C6A75E", HIGH: "#B91C1C" };
+          Plotly.newPlot("chart-scatter", tiers.map(t => {
+            const sub = clients.filter(c => c.risk_tolerance === t);
+            return {
+              x: sub.map(c => c.annualized_vol_pct),
+              y: sub.map(c => c.cagr_pct),
+              text: sub.map(c => c.client_id),
+              name: t,
+              mode: "markers",
+              type: "scatter",
+              marker: {
+                size: 9,
+                color: colors[t],
+                opacity: 0.9,
+                line: { width: 1, color: t === "MODERATE" ? "#7D5E1E" : "#FCF9F4" }
+              },
+              hovertemplate: "<b>%{text}</b> (" + t + ")<br>Vol: %{x:.2f}%<br>CAGR: %{y:.2f}%<extra></extra>"
+            };
+          }), {
+            paper_bgcolor: "transparent",
+            plot_bgcolor: "transparent",
+            font: baseFont,
+            margin: { t: 8, r: 16, b: 44, l: 48 },
+            legend: { orientation: "h", y: 1.08, x: 0 },
+            xaxis: { title: "Annualized Vol (%)", gridcolor: "#E7DEC9", zeroline: false },
+            yaxis: { title: "CAGR (%)", gridcolor: "#E7DEC9", zeroline: false }
+          }, { responsive: true, displayModeBar: false });
+        }
+
+        renderClientsTable();
+      } catch (err) {
+        badge.classList.remove("loading");
+        badge.classList.add("danger");
+        badgeText.textContent = "Simulation data unavailable";
+        document.getElementById("error-message").textContent = err.message || "Unable to load simulation results.";
+        banner.classList.remove("hidden");
+      }
     }
 
     function renderClientsTable() {
       const q = document.getElementById("client-search").value.trim().toUpperCase();
       const tier = document.getElementById("tier-filter").value;
       const filtered = allClients.filter(c =>
-        (!q || c.client_id.includes(q)) && (!tier || c.risk_tolerance === tier)
+        (!q || String(c.client_id).toUpperCase().includes(q)) && (!tier || c.risk_tolerance === tier)
       );
-      document.getElementById("clients-tbody").innerHTML = filtered.map(c => `
-        <tr class="clickable ${c.client_id === selectedClientId ? 'selected' : ''}" onclick="selectClient('${c.client_id}')">
-          <td><strong>${c.client_id}</strong></td>
-          <td><span class="pill ${c.risk_tolerance}">${c.risk_tolerance}</span></td>
-          <td>${fmtINR(c.initial_capital)}</td>
-          <td>${fmtINR(c.final_value)}</td>
-          <td style="color:${c.total_return_pct >= 0 ? 'var(--green)' : 'var(--red)'}">${c.total_return_pct}%</td>
-          <td>${c.sharpe_ratio}</td>
-          <td>${c.max_drawdown_pct}%</td>
-        </tr>
-      `).join("");
+      document.getElementById("clients-count").textContent = `${filtered.length} of ${allClients.length} accounts`;
+
+      const tbody = document.getElementById("clients-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">No client accounts match the current filter.</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const cid = escapeHtml(c.client_id);
+        const tierCls = escapeHtml(c.risk_tolerance);
+        const retColor = Number(c.total_return_pct) >= 0 ? "var(--green)" : "var(--red)";
+        return `
+          <tr class="clickable ${c.client_id === selectedClientId ? "selected" : ""}"
+              tabindex="0"
+              role="button"
+              data-client-id="${cid}"
+              aria-pressed="${c.client_id === selectedClientId ? "true" : "false"}">
+            <td><strong>${cid}</strong></td>
+            <td><span class="pill ${tierCls}">${tierCls}</span></td>
+            <td class="num">${fmtINR(c.initial_capital)}</td>
+            <td class="num">${fmtINR(c.final_value)}</td>
+            <td class="num" style="color:${retColor};font-weight:600;">${escapeHtml(c.total_return_pct)}%</td>
+            <td class="num">${escapeHtml(c.sharpe_ratio)}</td>
+            <td class="num">${escapeHtml(c.max_drawdown_pct)}%</td>
+          </tr>
+        `;
+      }).join("");
     }
+
+    document.getElementById("clients-tbody").addEventListener("click", (e) => {
+      const row = e.target.closest("tr[data-client-id]");
+      if (row) selectClient(row.dataset.clientId);
+    });
+    document.getElementById("clients-tbody").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        const row = e.target.closest("tr[data-client-id]");
+        if (row) {
+          e.preventDefault();
+          selectClient(row.dataset.clientId);
+        }
+      }
+    });
 
     async function selectClient(clientId) {
       selectedClientId = clientId;
       renderClientsTable();
       document.getElementById("client-detail-title").textContent = `Audit & Trade History — ${clientId}`;
-      const events = await fetch(`/clients/${clientId}/events?limit=80`).then(r => r.json());
+      const countEl = document.getElementById("client-events-count");
       const box = document.getElementById("client-events-box");
-      if (!events.length) {
-        box.innerHTML = "<p style='color:var(--muted)'>No events recorded.</p>";
-        return;
+      countEl.textContent = "Loading…";
+      box.innerHTML = `<div class="empty-state">Loading audit history…</div>`;
+
+      try {
+        const events = await fetchJson(`/clients/${encodeURIComponent(clientId)}/events?limit=80`);
+        countEl.textContent = `${events.length} recent events`;
+        if (!events.length) {
+          box.innerHTML = `<div class="empty-state">No events recorded for ${escapeHtml(clientId)}.</div>`;
+          return;
+        }
+        box.innerHTML = `<table>
+          <thead><tr><th>Date</th><th>Agent</th><th>Event</th><th>Payload</th></tr></thead>
+          <tbody>
+            ${events.map(e => `
+              <tr>
+                <td style="white-space:nowrap;">${escapeHtml(e.sim_date)}</td>
+                <td style="white-space:nowrap;">${escapeHtml(e.agent)}</td>
+                <td><span class="pill ${escapeHtml(e.event_type)}">${escapeHtml(e.event_type)}</span></td>
+                <td><pre class="payload">${fmtPayload(e.payload)}</pre></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+      } catch (err) {
+        countEl.textContent = "Error";
+        box.innerHTML = `<div class="empty-state">Failed to load events: ${escapeHtml(err.message)}</div>`;
       }
-      box.innerHTML = `<table>
-        <thead><tr><th>Date</th><th>Agent</th><th>Event</th><th>Payload</th></tr></thead>
-        <tbody>
-          ${events.map(e => `
-            <tr>
-              <td>${e.sim_date}</td>
-              <td>${e.agent}</td>
-              <td><span class="pill ${e.event_type}">${e.event_type}</span></td>
-              <td><pre>${JSON.stringify(e.payload)}</pre></td>
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>`;
     }
 
     async function loadAgentEvents() {
@@ -384,16 +867,32 @@
       const params = new URLSearchParams({ limit: "120" });
       if (agent) params.set("agent", agent);
       if (etype) params.set("event_type", etype);
-      const events = await fetch(`/events?${params.toString()}`).then(r => r.json());
-      document.getElementById("agent-events-tbody").innerHTML = events.map(e => `
-        <tr>
-          <td>${e.sim_date}</td>
-          <td><strong>${e.client_id}</strong></td>
-          <td>${e.agent}</td>
-          <td><span class="pill ${e.event_type}">${e.event_type}</span></td>
-          <td><pre>${JSON.stringify(e.payload)}</pre></td>
-        </tr>
-      `).join("");
+
+      const tbody = document.getElementById("agent-events-tbody");
+      const countEl = document.getElementById("agent-events-count");
+      countEl.textContent = "Loading…";
+      tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">Loading audit stream…</div></td></tr>`;
+
+      try {
+        const events = await fetchJson(`/events?${params.toString()}`);
+        countEl.textContent = `${events.length} events shown`;
+        if (!events.length) {
+          tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">No agent events match the selected filters.</div></td></tr>`;
+          return;
+        }
+        tbody.innerHTML = events.map(e => `
+          <tr>
+            <td style="white-space:nowrap;">${escapeHtml(e.sim_date)}</td>
+            <td style="white-space:nowrap;"><strong>${escapeHtml(e.client_id)}</strong></td>
+            <td style="white-space:nowrap;">${escapeHtml(e.agent)}</td>
+            <td><span class="pill ${escapeHtml(e.event_type)}">${escapeHtml(e.event_type)}</span></td>
+            <td><pre class="payload">${fmtPayload(e.payload)}</pre></td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        countEl.textContent = "Error";
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">Failed to load audit stream: ${escapeHtml(err.message)}</div></td></tr>`;
+      }
     }
 
     init();

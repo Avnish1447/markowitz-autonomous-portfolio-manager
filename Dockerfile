@@ -13,5 +13,10 @@ COPY src/ ./src/
 COPY tests/ ./tests/
 COPY pyproject.toml .
 
-# Generate bundled sample data at build time or runtime cleanly; run tests + full simulation
+RUN adduser --disabled-password --gecos "" appuser \
+    && mkdir -p /app/data /app/output \
+    && chown -R appuser:appuser /app
+
+USER appuser
+
 CMD ["sh", "-c", "pytest -q && python -m src.cli"]

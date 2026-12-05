@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from src.models import (
     ComplianceResult,
     ExecutionReceipt,
@@ -30,6 +32,7 @@ class ExecutionEngine:
             not compliance.approved
             or compliance.order_id != order.order_id
             or compliance.client_id != order.client_id
+            or portfolio.client_id != order.client_id
         ):
             return ExecutionReceipt(
                 order_id=order.order_id,
@@ -48,7 +51,7 @@ class ExecutionEngine:
             )
 
         market_price = prices.get(order.ticker, 0.0)
-        if market_price <= 0:
+        if not math.isfinite(market_price) or market_price <= 0 or not math.isfinite(order.quantity) or order.quantity <= 0:
             return ExecutionReceipt(
                 order_id=order.order_id,
                 client_id=order.client_id,
@@ -62,7 +65,7 @@ class ExecutionEngine:
                 slippage_cost=0.0,
                 net_cash_delta=0.0,
                 status=ExecutionStatus.FAILED,
-                reason=f"Missing market price for {order.ticker}",
+                reason=f"Missing or non-finite market price/quantity for {order.ticker}",
             )
 
         if order.action == OrderAction.BUY:

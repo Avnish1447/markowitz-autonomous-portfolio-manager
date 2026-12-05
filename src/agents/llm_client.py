@@ -37,8 +37,9 @@ class GeminiClient:
 
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{self.model}:generateContent?key={self.api_key}"
+            f"{self.model}:generateContent"
         )
+        headers = {"x-goog-api-key": self.api_key}
         payload = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -50,16 +51,14 @@ class GeminiClient:
         try:
             self.calls_made += 1
             with httpx.Client(timeout=self.timeout_s) as client:
-                resp = client.post(url, json=payload)
+                resp = client.post(url, headers=headers, json=payload)
                 resp.raise_for_status()
                 data = resp.json()
-            text = (
-                data.get("candidates", [{}])[0]
-                .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
-            )
+            candidates = data.get("candidates") or []
+            parts = (candidates[0].get("content") or {}).get("parts") or [] if candidates else []
+            text = parts[0].get("text", "") if parts else ""
             if not text:
+                self.failures += 1
                 return None
             return json.loads(text)
         except Exception:

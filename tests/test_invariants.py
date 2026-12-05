@@ -145,3 +145,37 @@ def test_50_client_account_isolation() -> None:
     portfolios["C001"].holdings["TCS_EQ"] = 10.0
     assert portfolios["C002"].cash == clients[1].initial_capital
     assert portfolios["C002"].holdings == {}
+
+
+def test_nan_price_cannot_bypass_compliance_or_corrupt_execution() -> None:
+    import math
+    universe = get_universe_map()
+    comp = ComplianceEngine(universe)
+    exec_engine = ExecutionEngine()
+    client = generate_50_clients(seed=42)[0]
+    pf = PortfolioState(client_id=client.client_id, cash=client.initial_capital)
+    order = ProposedOrder(
+        order_id="ORD-NAN",
+        client_id=client.client_id,
+        date="2024-01-05",
+        ticker="TCS_EQ",
+        action=OrderAction.BUY,
+        quantity=10.0,
+        estimated_price=3800.0,
+        reason="NaN price adversarial test",
+    )
+    res = comp.validate(order, client, pf, {"TCS_EQ": float("nan")})
+    assert not res.approved
+
+    # Even if a caller forged an approved ComplianceResult, ExecutionEngine must fail safely
+    forged = ComplianceResult(approved=True, order_id="ORD-NAN", client_id=client.client_id)
+    receipt = exec_engine.execute(order, forged, pf, {"TCS_EQ": float("nan")})
+    assert receipt.status == ExecutionStatus.FAILED
+    assert math.isfinite(pf.cash) and pf.cash == client.initial_capital
+
+
+def test_empty_market_data_raises_value_error() -> None:
+    import pandas as pd
+    empty_df = pd.DataFrame(columns=["date", "TCS_EQ"])
+    with pytest.raises(ValueError, match="at least one row"):
+        MarketDataFeed(empty_df)

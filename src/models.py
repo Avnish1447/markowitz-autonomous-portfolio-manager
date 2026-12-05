@@ -163,6 +163,7 @@ class RiskAssessment(BaseModel):
 class MarketSnapshot(BaseModel):
     date: str
     prices: dict[str, float]
+    valuation_prices: dict[str, float] = Field(default_factory=dict)
     daily_returns: dict[str, float] = Field(default_factory=dict)
     missing_tickers: list[str] = Field(default_factory=list)
     regime: MarketRegime = MarketRegime.SIDEWAYS

@@ -119,22 +119,33 @@ class PortfolioAgent:
         if res.success and np.all(np.isfinite(res.x)):
             raw_w = np.clip(res.x, 0.0, cap)
             s = float(np.sum(raw_w))
-            if s > 0:
+            if s > investable and s > 0:
                 raw_w = raw_w * (investable / s)
             return {t: round(float(raw_w[i]), 5) for i, t in enumerate(eligible) if raw_w[i] > 0.005}
 
-        # Fallback: feasible equal-weight within equity/bond split
+        # Fallback: feasible equal-weight within equity/bond/sector caps
         fallback: dict[str, float] = {}
         eq_target = 0.5 * (eq_min + eq_max) if eq_idx else 0.0
         bd_target = min(bd_max, max(bd_min, investable - eq_target)) if bd_idx else 0.0
+        sector_used: dict[str, float] = {}
         if eq_idx and eq_target > 0:
             per_eq = min(cap, eq_target / len(eq_idx))
             for i in eq_idx:
-                fallback[eligible[i]] = round(per_eq, 5)
+                sec = self.universe[eligible[i]].sector
+                avail_sec = max(0.0, sec_cap - sector_used.get(sec, 0.0))
+                w_val = min(per_eq, avail_sec)
+                if w_val > 0.005:
+                    fallback[eligible[i]] = round(w_val, 5)
+                    sector_used[sec] = sector_used.get(sec, 0.0) + w_val
         if bd_idx and bd_target > 0:
             per_bd = min(cap, bd_target / len(bd_idx))
             for i in bd_idx:
-                fallback[eligible[i]] = round(per_bd, 5)
+                sec = self.universe[eligible[i]].sector
+                avail_sec = max(0.0, sec_cap - sector_used.get(sec, 0.0))
+                w_val = min(per_bd, avail_sec)
+                if w_val > 0.005:
+                    fallback[eligible[i]] = round(w_val, 5)
+                    sector_used[sec] = sector_used.get(sec, 0.0) + w_val
         return fallback
 
     def propose_orders(

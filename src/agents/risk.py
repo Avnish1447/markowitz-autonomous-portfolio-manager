@@ -29,7 +29,7 @@ class RiskAgent:
         nav_history: list[float],
         peak_nav: float,
     ) -> RiskAssessment:
-        prices = snapshot.prices
+        prices = snapshot.valuation_prices or snapshot.prices
         weights = portfolio.current_weights(prices)
         non_cash_weights = {k: v for k, v in weights.items() if k != "CASH"}
         max_conc = max(non_cash_weights.values(), default=0.0)

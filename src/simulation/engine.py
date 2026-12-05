@@ -43,14 +43,14 @@ def compute_client_metrics(
     rets = np.diff(arr) / np.maximum(arr[:-1], 1e-8)
     n_days = len(rets)
     cagr = ((final_val / init_val) ** (252.0 / max(1, n_days))) - 1.0
-    ann_vol = float(np.std(rets) * np.sqrt(252.0)) if n_days > 1 else 0.0
+    ann_vol = float(np.std(rets, ddof=1) * np.sqrt(252.0)) if n_days > 1 else 0.0
 
     rf_daily = risk_free_annual / 252.0
     excess = rets - rf_daily
     sharpe = float((np.mean(excess) * 252.0) / ann_vol) if ann_vol > 1e-8 else 0.0
 
-    downside = excess[excess < 0]
-    downside_vol = float(np.std(downside) * np.sqrt(252.0)) if len(downside) > 1 else 0.0
+    downside_sq = np.minimum(0.0, excess) ** 2
+    downside_vol = float(np.sqrt(np.mean(downside_sq)) * np.sqrt(252.0)) if n_days > 1 else 0.0
     sortino = float((np.mean(excess) * 252.0) / downside_vol) if downside_vol > 1e-8 else sharpe
 
     peaks = np.maximum.accumulate(arr)
@@ -128,8 +128,12 @@ class SimulationEngine:
         return breaches
 
     def run(self, rebalance_every_days: int = 21) -> dict[str, Any]:
+        if not self.clients:
+            raise ValueError("SimulationEngine requires at least one client.")
+        if rebalance_every_days < 1:
+            raise ValueError("rebalance_every_days must be >= 1.")
+
         t0 = time.perf_counter()
-        ledger = AuditLedger(self.output_dir)
 
         portfolios: dict[str, PortfolioState] = {
             c.client_id: PortfolioState(client_id=c.client_id, cash=c.initial_capital)
@@ -146,64 +150,64 @@ class SimulationEngine:
         executed_compliance_breaches: list[str] = []
 
         n_days = len(self.feed.dates)
-        for day_idx in range(n_days):
-            snapshot = self.feed.snapshot(day_idx)
-            research_report = self.research.analyze(self.feed, snapshot)
-            force_rebal = (day_idx == 0) or (day_idx % rebalance_every_days == 0)
+        with AuditLedger(self.output_dir) as ledger:
+            for day_idx in range(n_days):
+                snapshot = self.feed.snapshot(day_idx)
+                research_report = self.research.analyze(self.feed, snapshot)
+                force_rebal = (day_idx == 0) or (day_idx % rebalance_every_days == 0)
 
-            ledger.record(
-                AuditEvent(
-                    event_id=f"EVT-{uuid.uuid4().hex[:10]}",
-                    sim_date=snapshot.date,
-                    client_id="MARKET",
-                    agent="ResearchAgent",
-                    event_type="DAILY_RESEARCH",
-                    payload={
-                        "regime": research_report.regime.value,
-                        "source": research_report.source,
-                        "missing_tickers": research_report.flagged_missing_tickers,
-                        "summary": research_report.market_summary,
-                    },
-                )
-            )
-
-            day_aum = 0.0
-            for client in self.clients:
-                pf = portfolios[client.client_id]
-                outcome = self.coordinator.process_client_day(
-                    client=client,
-                    portfolio=pf,
-                    snapshot=snapshot,
-                    research_report=research_report,
-                    nav_history=nav_histories[client.client_id],
-                    peak_nav=peak_navs[client.client_id],
-                    force_rebalance=force_rebal,
+                ledger.record(
+                    AuditEvent(
+                        event_id=f"EVT-{uuid.uuid4().hex[:10]}",
+                        sim_date=snapshot.date,
+                        client_id="MARKET",
+                        agent="ResearchAgent",
+                        event_type="DAILY_RESEARCH",
+                        payload={
+                            "regime": research_report.regime.value,
+                            "source": research_report.source,
+                            "missing_tickers": research_report.flagged_missing_tickers,
+                            "summary": research_report.market_summary,
+                        },
+                    )
                 )
 
-                nav_histories[client.client_id].append(outcome.nav)
-                peak_navs[client.client_id] = max(peak_navs[client.client_id], outcome.nav)
-                day_aum += outcome.nav
+                day_aum = 0.0
+                for client in self.clients:
+                    pf = portfolios[client.client_id]
+                    outcome = self.coordinator.process_client_day(
+                        client=client,
+                        portfolio=pf,
+                        snapshot=snapshot,
+                        research_report=research_report,
+                        nav_history=nav_histories[client.client_id],
+                        peak_nav=peak_navs[client.client_id],
+                        force_rebalance=force_rebal,
+                    )
 
-                total_blocked += outcome.compliance_blocks
-                if outcome.risk_veto_triggered:
-                    total_risk_vetoes += 1
+                    nav_histories[client.client_id].append(outcome.nav)
+                    peak_navs[client.client_id] = max(peak_navs[client.client_id], outcome.nav)
+                    day_aum += outcome.nav
 
-                for rec in outcome.receipts:
-                    if rec.status == ExecutionStatus.FILLED:
-                        total_filled += 1
-                    elif rec.status == ExecutionStatus.FAILED:
-                        total_failed += 1
+                    total_blocked += outcome.compliance_blocks
+                    if outcome.risk_veto_triggered:
+                        total_risk_vetoes += 1
 
-                executed_compliance_breaches.extend(
-                    self._check_portfolio_invariants(client, pf)
+                    for rec in outcome.receipts:
+                        if rec.status == ExecutionStatus.FILLED:
+                            total_filled += 1
+                        elif rec.status == ExecutionStatus.FAILED:
+                            total_failed += 1
+
+                    executed_compliance_breaches.extend(
+                        self._check_portfolio_invariants(client, pf)
+                    )
+                    ledger.record_many(outcome.events)
+
+                aum_curve.append(
+                    {"date": snapshot.date, "total_aum": round(day_aum, 2), "regime": snapshot.regime.value}
                 )
-                ledger.record_many(outcome.events)
 
-            aum_curve.append(
-                {"date": snapshot.date, "total_aum": round(day_aum, 2), "regime": snapshot.regime.value}
-            )
-
-        ledger.close()
         elapsed = round(time.perf_counter() - t0, 3)
 
         client_reports = [
