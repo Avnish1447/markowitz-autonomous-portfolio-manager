@@ -84,7 +84,7 @@ class Coordinator:
                 )
             )
 
-        orders = self.portfolio.propose_orders(
+        orders, proposed_targets = self.portfolio.propose_rebalance(
             client=client,
             portfolio=portfolio,
             research=research_report,
@@ -144,6 +144,12 @@ class Coordinator:
                         payload=receipt.model_dump(mode="json"),
                     )
                 )
+
+        if proposed_targets and (
+            not orders or any(r.status == ExecutionStatus.FILLED for r in receipts)
+        ):
+            portfolio.target_weights = proposed_targets
+            portfolio.last_rebalance_date = snapshot.date
 
         nav = portfolio.total_value(val_prices)
         return DayClientOutcome(

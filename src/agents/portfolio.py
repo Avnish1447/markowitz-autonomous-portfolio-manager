@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import uuid
 import numpy as np
 from scipy.optimize import minimize
@@ -22,8 +23,15 @@ from src.models import (
 class PortfolioAgent:
     """Computes constrained target weights and generates rebalance orders when drift exceeds threshold."""
 
-    def __init__(self, universe: dict[str, AssetMetadata]) -> None:
+    def __init__(
+        self,
+        universe: dict[str, AssetMetadata],
+        fee_bps: float = 10.0,
+        slippage_bps: float = 5.0,
+    ) -> None:
         self.universe = universe
+        self.fee_rate = fee_bps / 10_000.0
+        self.slippage_rate = slippage_bps / 10_000.0
 
     def compute_target_weights(
         self,
@@ -148,7 +156,7 @@ class PortfolioAgent:
                     sector_used[sec] = sector_used.get(sec, 0.0) + w_val
         return fallback
 
-    def propose_orders(
+    def propose_rebalance(
         self,
         client: ClientProfile,
         portfolio: PortfolioState,
@@ -156,11 +164,12 @@ class PortfolioAgent:
         risk: RiskAssessment,
         snapshot: MarketSnapshot,
         force_rebalance: bool = False,
-    ) -> list[ProposedOrder]:
+    ) -> tuple[list[ProposedOrder], dict[str, float] | None]:
+        """Compute proposed rebalance orders and target weights without mutating portfolio."""
         prices = snapshot.prices
         total_val = portfolio.total_value(prices)
         if total_val <= 0:
-            return []
+            return [], None
 
         current_w = portfolio.current_weights(prices)
         is_initial = len(portfolio.holdings) == 0
@@ -183,13 +192,11 @@ class PortfolioAgent:
                 default=0.0,
             )
             if max_drift < client.rebalance_drift_threshold:
-                return []
+                return [], None
 
         target_w = self.compute_target_weights(client, research, risk, snapshot)
         if not target_w:
-            return []
-        portfolio.target_weights = target_w
-        portfolio.last_rebalance_date = snapshot.date
+            return [], None
 
         sells: list[ProposedOrder] = []
         buys: list[ProposedOrder] = []
@@ -238,5 +245,48 @@ class PortfolioAgent:
                         )
                     )
 
+        # Size BUY orders against projected cash after actual proposed SELLs and est. fees+slippage
+        cost_rate = self.fee_rate + self.slippage_rate
+        if buys:
+            sell_gross = sum(o.quantity * o.estimated_price for o in sells)
+            sell_cost = sell_gross * cost_rate
+            avail_cash = portfolio.cash + sell_gross - sell_cost
+            post_sell_total = total_val - sell_cost
+
+            denom = 1.0 + cost_rate * (1.0 - client.min_cash_pct)
+            max_buy_gross = max(0.0, (avail_cash - client.min_cash_pct * post_sell_total) / denom)
+            total_buy_gross = sum(o.quantity * o.estimated_price for o in buys)
+
+            if total_buy_gross > max_buy_gross:
+                if max_buy_gross <= 0.0:
+                    buys = []
+                else:
+                    scale = (max_buy_gross / total_buy_gross) * (1.0 - 1e-6)
+                    scaled_buys: list[ProposedOrder] = []
+                    for o in buys:
+                        scaled_qty = math.floor(o.quantity * scale * 10_000.0) / 10_000.0
+                        if scaled_qty > 1e-4:
+                            scaled_buys.append(o.model_copy(update={"quantity": scaled_qty}))
+                    buys = scaled_buys
+
         # Always execute SELLs before BUYs to free cash cleanly
-        return sells + buys
+        return sells + buys, target_w
+
+    def propose_orders(
+        self,
+        client: ClientProfile,
+        portfolio: PortfolioState,
+        research: ResearchReport,
+        risk: RiskAssessment,
+        snapshot: MarketSnapshot,
+        force_rebalance: bool = False,
+    ) -> list[ProposedOrder]:
+        orders, _ = self.propose_rebalance(
+            client=client,
+            portfolio=portfolio,
+            research=research,
+            risk=risk,
+            snapshot=snapshot,
+            force_rebalance=force_rebalance,
+        )
+        return orders

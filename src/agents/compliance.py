@@ -27,6 +27,15 @@ class ComplianceEngine:
         fee_bps: float = 10.0,
         slippage_bps: float = 5.0,
     ) -> None:
+        if (
+            not math.isfinite(fee_bps)
+            or fee_bps < 0
+            or not math.isfinite(slippage_bps)
+            or slippage_bps < 0
+        ):
+            raise ValueError(
+                f"fee_bps and slippage_bps must be finite and non-negative, got fee_bps={fee_bps}, slippage_bps={slippage_bps}"
+            )
         self.universe = universe
         self.fee_rate = fee_bps / 10_000.0
         self.slippage_rate = slippage_bps / 10_000.0

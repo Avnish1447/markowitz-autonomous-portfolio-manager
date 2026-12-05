@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from src.models import (
@@ -38,14 +40,16 @@ class RiskAgent:
         if len(nav_history) >= 10:
             nav_arr = np.array(nav_history[-60:], dtype=float)
             rets = np.diff(nav_arr) / np.maximum(nav_arr[:-1], 1e-8)
-            ann_vol = float(np.std(rets) * np.sqrt(252))
+            ann_vol = float(np.std(rets, ddof=1) * np.sqrt(252))
             var_95 = float(np.percentile(rets, 5))
         else:
-            # Estimate ex-ante vol from asset metadata
-            ann_vol = sum(
-                w * self.universe[t].annual_vol
-                for t, w in non_cash_weights.items()
-                if t in self.universe
+            # Estimate ex-ante vol from asset metadata (diagonal variance matching PortfolioAgent)
+            ann_vol = math.sqrt(
+                sum(
+                    (w * self.universe[t].annual_vol) ** 2
+                    for t, w in non_cash_weights.items()
+                    if t in self.universe
+                )
             )
             var_95 = -1.645 * (ann_vol / np.sqrt(252))
 
@@ -87,6 +91,7 @@ class RiskAgent:
         if eq_weight > client.equity_bounds[1] + 0.02:
             breaches.append(f"Equity weight {eq_weight:.2%} > ceiling {client.equity_bounds[1]:.2%}")
             veto_risk_assets = True
+            recommended_scale = min(recommended_scale, 0.85)
 
         return RiskAssessment(
             client_id=client.client_id,

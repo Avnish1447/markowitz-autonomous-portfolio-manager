@@ -179,3 +179,138 @@ def test_empty_market_data_raises_value_error() -> None:
     empty_df = pd.DataFrame(columns=["date", "TCS_EQ"])
     with pytest.raises(ValueError, match="at least one row"):
         MarketDataFeed(empty_df)
+
+
+def test_rejected_orders_do_not_mutate_portfolio_targets() -> None:
+    from src.agents.coordinator import Coordinator
+    from src.agents.portfolio import PortfolioAgent
+    from src.agents.research import ResearchAgent
+    from src.agents.risk import RiskAgent
+    from src.models import MarketRegime, MarketSnapshot, ResearchReport
+
+    universe = get_universe_map()
+    client = ClientProfile(
+        client_id="C_REJ",
+        name="Rejected Orders Client",
+        initial_capital=1_000_000.0,
+        risk_tolerance=RiskTolerance.MODERATE,
+        investment_goal="balanced_growth",
+        restricted_sectors=[],
+        restricted_tickers=[],
+        max_single_asset_pct=0.20,
+        max_sector_pct=0.40,
+        equity_bounds=(0.30, 0.65),
+        bond_bounds=(0.20, 0.50),
+        min_cash_pct=0.05,
+        max_portfolio_vol=0.18,
+    )
+    initial_targets = {"OLD_EQ": 0.5}
+    initial_rebalance_date = "2024-01-01"
+    pf = PortfolioState(
+        client_id="C_REJ",
+        cash=1_000_000.0,
+        target_weights=dict(initial_targets),
+        last_rebalance_date=initial_rebalance_date,
+    )
+
+    prices = {t: 1000.0 for t in universe}
+    snapshot = MarketSnapshot(
+        date="2024-01-10",
+        prices=prices,
+        valuation_prices=prices,
+        daily_returns={t: 0.0 for t in universe},
+        regime=MarketRegime.SIDEWAYS,
+    )
+    research_report = ResearchReport(
+        date="2024-01-10",
+        regime=MarketRegime.SIDEWAYS,
+        market_summary="Neutral",
+        asset_scores={t: 0.05 for t in universe},
+        sector_outlook={},
+    )
+
+    # ComplianceEngine with empty universe rejects every proposed order
+    coordinator = Coordinator(
+        research_agent=ResearchAgent(universe),
+        risk_agent=RiskAgent(universe),
+        portfolio_agent=PortfolioAgent(universe),
+        compliance_engine=ComplianceEngine({}),
+        execution_engine=ExecutionEngine(),
+    )
+
+    outcome = coordinator.process_client_day(
+        client=client,
+        portfolio=pf,
+        snapshot=snapshot,
+        research_report=research_report,
+        nav_history=[1_000_000.0],
+        peak_nav=1_000_000.0,
+    )
+
+    assert len(outcome.receipts) > 0
+    assert outcome.compliance_blocks == len(outcome.receipts)
+    assert all(r.status == ExecutionStatus.REJECTED for r in outcome.receipts)
+    assert pf.target_weights == initial_targets
+    assert pf.last_rebalance_date == initial_rebalance_date
+    assert pf.holdings == {}
+    assert pf.cash == 1_000_000.0
+
+
+def test_receipt_to_cash_reconciliation() -> None:
+    universe = get_universe_map()
+    with pytest.raises(ValueError):
+        ExecutionEngine(fee_bps=-1.0)
+    with pytest.raises(ValueError):
+        ExecutionEngine(slippage_bps=-1.0)
+    with pytest.raises(ValueError):
+        ComplianceEngine(universe, fee_bps=-1.0)
+    with pytest.raises(ValueError):
+        ComplianceEngine(universe, slippage_bps=-1.0)
+
+    exec_engine = ExecutionEngine(fee_bps=10.0, slippage_bps=5.0)
+    initial_cash = 100_000.0
+    pf = PortfolioState(client_id="C_REC", cash=initial_cash)
+    prices = {"TCS_EQ": 3812.345, "INFY_EQ": 1543.21}
+    receipts = []
+
+    orders = [
+        ProposedOrder(
+            order_id="ORD-1",
+            client_id="C_REC",
+            date="2024-01-05",
+            ticker="TCS_EQ",
+            action=OrderAction.BUY,
+            quantity=12.3456789,
+            estimated_price=prices["TCS_EQ"],
+            reason="Rebalance buy 1",
+        ),
+        ProposedOrder(
+            order_id="ORD-2",
+            client_id="C_REC",
+            date="2024-01-05",
+            ticker="INFY_EQ",
+            action=OrderAction.BUY,
+            quantity=23.4567891,
+            estimated_price=prices["INFY_EQ"],
+            reason="Rebalance buy 2",
+        ),
+        ProposedOrder(
+            order_id="ORD-3",
+            client_id="C_REC",
+            date="2024-01-06",
+            ticker="TCS_EQ",
+            action=OrderAction.SELL,
+            quantity=5.1234567,
+            estimated_price=prices["TCS_EQ"],
+            reason="Rebalance sell 1",
+        ),
+    ]
+
+    for order in orders:
+        comp_res = ComplianceResult(approved=True, order_id=order.order_id, client_id="C_REC")
+        receipt = exec_engine.execute(order, comp_res, pf, prices)
+        assert receipt.status == ExecutionStatus.FILLED
+        receipts.append(receipt)
+
+    assert pf.cash >= 0.0
+    assert abs((initial_cash + sum(r.net_cash_delta for r in receipts)) - pf.cash) < 1e-6
