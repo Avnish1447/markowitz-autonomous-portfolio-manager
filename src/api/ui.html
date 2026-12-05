@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous Portfolio Management System — Yubi P5</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #192234;
+      --border: #253047;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 28px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+    header .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 12px 28px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    nav button.active {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    main { padding: 24px 28px; max-width: 1440px; margin: 0 auto; }
+    .hidden { display: none; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi .val { font-size: 22px; font-weight: 700; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h2 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    tr.clickable:hover { background: var(--panel-2); cursor: pointer; }
+    tr.selected { background: rgba(59, 130, 246, 0.14); }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill.LOW { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .pill.MODERATE { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .pill.HIGH { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+    .pill.ORDER_FILLED { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .pill.ORDER_BLOCKED { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+    .pill.RISK_VETO { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .pill.DAILY_RESEARCH { background: rgba(59, 130, 246, 0.15); color: var(--accent); }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    input, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+    .scroll { max-height: 540px; overflow-y: auto; }
+    pre {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Autonomous Portfolio Management System <span style="color:var(--muted);font-weight:400;">| 50 Accounts · 2-Year Horizon</span></h1>
+    <div class="badge" id="compliance-badge">Loading...</div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="switchTab('overview', this)">Overview & Performance</button>
+    <button onclick="switchTab('clients', this)">50 Client Accounts</button>
+    <button onclick="switchTab('agents', this)">AI Agent & Compliance Monitor</button>
+  </nav>
+
+  <main>
+    <!-- OVERVIEW TAB -->
+    <section id="tab-overview">
+      <div class="kpis" id="kpi-grid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Aggregate AUM Curve (50 Clients · 504 Trading Days)</h2>
+          <div id="chart-aum" style="height:360px;"></div>
+        </div>
+        <div class="card">
+          <h2>Risk-Return Profile Across 50 Accounts</h2>
+          <div id="chart-scatter" style="height:360px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENTS TAB -->
+    <section id="tab-clients" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Client Portfolios</h2>
+          <div class="controls">
+            <input id="client-search" type="text" placeholder="Filter by Client ID (e.g. C001)..." oninput="renderClientsTable()" />
+            <select id="tier-filter" onchange="renderClientsTable()">
+              <option value="">All Risk Tiers</option>
+              <option value="LOW">LOW</option>
+              <option value="MODERATE">MODERATE</option>
+              <option value="HIGH">HIGH</option>
+            </select>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Tier</th>
+                  <th>Initial (₹)</th>
+                  <th>Final (₹)</th>
+                  <th>Return</th>
+                  <th>Sharpe</th>
+                  <th>Max DD</th>
+                </tr>
+              </thead>
+              <tbody id="clients-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2 id="client-detail-title">Select a client to inspect agent & trade history</h2>
+          <div class="scroll" id="client-events-box">
+            <p style="color:var(--muted);font-size:13px;">Click any row on the left to view RiskAgent vetoes, ComplianceEngine blocks, and ExecutionEngine fills for that account.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AGENT MONITOR TAB -->
+    <section id="tab-agents" class="hidden">
+      <div class="card">
+        <h2>Multi-Agent Coordination & Compliance Audit Stream</h2>
+        <div class="controls">
+          <select id="agent-filter" onchange="loadAgentEvents()">
+            <option value="">All Agents</option>
+            <option value="ResearchAgent">ResearchAgent</option>
+            <option value="RiskAgent">RiskAgent</option>
+            <option value="ComplianceEngine">ComplianceEngine</option>
+            <option value="ExecutionEngine">ExecutionEngine</option>
+          </select>
+          <select id="event-type-filter" onchange="loadAgentEvents()">
+            <option value="">All Event Types</option>
+            <option value="DAILY_RESEARCH">DAILY_RESEARCH</option>
+            <option value="RISK_VETO">RISK_VETO</option>
+            <option value="ORDER_BLOCKED">ORDER_BLOCKED</option>
+            <option value="ORDER_FILLED">ORDER_FILLED</option>
+          </select>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Client</th>
+                <th>Agent</th>
+                <th>Event</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="agent-events-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let allClients = [];
+    let selectedClientId = null;
+
+    function fmtINR(n) {
+      return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (name === "agents") loadAgentEvents();
+    }
+
+    async function init() {
+      const [summary, clients, aumCurve] = await Promise.all([
+        fetch("/summary").then(r => r.json()),
+        fetch("/clients").then(r => r.json()),
+        fetch("/aum-curve").then(r => r.json()),
+      ]);
+      allClients = clients;
+
+      const badge = document.getElementById("compliance-badge");
+      badge.textContent = `Compliance Breaches: ${summary.executed_compliance_breaches} | Mode: ${summary.llm_mode}`;
+
+      const kpis = [
+        { label: "Total Final AUM", val: fmtINR(summary.total_final_aum), sub: `Initial: ${fmtINR(summary.total_initial_aum)}` },
+        { label: "Aggregate Return", val: `${summary.aggregate_return_pct}%`, sub: `${summary.num_trading_days} trading days` },
+        { label: "Avg Sharpe Ratio", val: summary.avg_sharpe_ratio, sub: `Avg Max DD: ${summary.avg_max_drawdown_pct}%` },
+        { label: "Orders Filled", val: summary.total_orders_filled.toLocaleString(), sub: `Failed: ${summary.total_orders_failed}` },
+        { label: "Compliance Blocks", val: summary.total_orders_blocked_by_compliance.toLocaleString(), sub: `Executed Breaches: ${summary.executed_compliance_breaches}` },
+        { label: "RiskAgent Vetoes", val: summary.total_risk_vetoes.toLocaleString(), sub: `Runtime: ${summary.elapsed_seconds}s` },
+      ];
+      document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
+        <div class="kpi">
+          <div class="label">${k.label}</div>
+          <div class="val">${k.val}</div>
+          <div class="sub">${k.sub}</div>
+        </div>
+      `).join("");
+
+      if (window.Plotly) {
+        Plotly.newPlot("chart-aum", [{
+          x: aumCurve.map(d => d.date),
+          y: aumCurve.map(d => d.total_aum),
+          type: "scatter",
+          mode: "lines",
+          line: { color: "#3b82f6", width: 2.5 },
+          fill: "tozeroy",
+          fillcolor: "rgba(59, 130, 246, 0.10)"
+        }], {
+          paper_bgcolor: "transparent",
+          plot_bgcolor: "transparent",
+          font: { color: "#8b9bb4" },
+          margin: { t: 10, r: 16, b: 40, l: 65 },
+          xaxis: { gridcolor: "#1e293b" },
+          yaxis: { gridcolor: "#1e293b" }
+        }, { responsive: true });
+
+        const tiers = ["LOW", "MODERATE", "HIGH"];
+        const colors = { LOW: "#10b981", MODERATE: "#f59e0b", HIGH: "#ef4444" };
+        Plotly.newPlot("chart-scatter", tiers.map(t => {
+          const sub = clients.filter(c => c.risk_tolerance === t);
+          return {
+            x: sub.map(c => c.annualized_vol_pct),
+            y: sub.map(c => c.cagr_pct),
+            text: sub.map(c => c.client_id),
+            name: t,
+            mode: "markers",
+            type: "scatter",
+            marker: { size: 10, color: colors[t], opacity: 0.85 }
+          };
+        }), {
+          paper_bgcolor: "transparent",
+          plot_bgcolor: "transparent",
+          font: { color: "#8b9bb4" },
+          margin: { t: 10, r: 16, b: 45, l: 50 },
+          xaxis: { title: "Annualized Vol (%)", gridcolor: "#1e293b" },
+          yaxis: { title: "CAGR (%)", gridcolor: "#1e293b" }
+        }, { responsive: true });
+      }
+
+      renderClientsTable();
+    }
+
+    function renderClientsTable() {
+      const q = document.getElementById("client-search").value.trim().toUpperCase();
+      const tier = document.getElementById("tier-filter").value;
+      const filtered = allClients.filter(c =>
+        (!q || c.client_id.includes(q)) && (!tier || c.risk_tolerance === tier)
+      );
+      document.getElementById("clients-tbody").innerHTML = filtered.map(c => `
+        <tr class="clickable ${c.client_id === selectedClientId ? 'selected' : ''}" onclick="selectClient('${c.client_id}')">
+          <td><strong>${c.client_id}</strong></td>
+          <td><span class="pill ${c.risk_tolerance}">${c.risk_tolerance}</span></td>
+          <td>${fmtINR(c.initial_capital)}</td>
+          <td>${fmtINR(c.final_value)}</td>
+          <td style="color:${c.total_return_pct >= 0 ? 'var(--green)' : 'var(--red)'}">${c.total_return_pct}%</td>
+          <td>${c.sharpe_ratio}</td>
+          <td>${c.max_drawdown_pct}%</td>
+        </tr>
+      `).join("");
+    }
+
+    async function selectClient(clientId) {
+      selectedClientId = clientId;
+      renderClientsTable();
+      document.getElementById("client-detail-title").textContent = `Audit & Trade History — ${clientId}`;
+      const events = await fetch(`/clients/${clientId}/events?limit=80`).then(r => r.json());
+      const box = document.getElementById("client-events-box");
+      if (!events.length) {
+        box.innerHTML = "<p style='color:var(--muted)'>No events recorded.</p>";
+        return;
+      }
+      box.innerHTML = `<table>
+        <thead><tr><th>Date</th><th>Agent</th><th>Event</th><th>Payload</th></tr></thead>
+        <tbody>
+          ${events.map(e => `
+            <tr>
+              <td>${e.sim_date}</td>
+              <td>${e.agent}</td>
+              <td><span class="pill ${e.event_type}">${e.event_type}</span></td>
+              <td><pre>${JSON.stringify(e.payload)}</pre></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`;
+    }
+
+    async function loadAgentEvents() {
+      const agent = document.getElementById("agent-filter").value;
+      const etype = document.getElementById("event-type-filter").value;
+      const params = new URLSearchParams({ limit: "120" });
+      if (agent) params.set("agent", agent);
+      if (etype) params.set("event_type", etype);
+      const events = await fetch(`/events?${params.toString()}`).then(r => r.json());
+      document.getElementById("agent-events-tbody").innerHTML = events.map(e => `
+        <tr>
+          <td>${e.sim_date}</td>
+          <td><strong>${e.client_id}</strong></td>
+          <td>${e.agent}</td>
+          <td><span class="pill ${e.event_type}">${e.event_type}</span></td>
+          <td><pre>${JSON.stringify(e.payload)}</pre></td>
+        </tr>
+      `).join("");
+    }
+
+    init();
+  </script>
+</body>
+</html>

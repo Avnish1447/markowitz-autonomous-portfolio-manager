@@ -1,4 +1,4 @@
-"""FastAPI inspection API for simulation results, client metrics, and agent audit events."""
+"""FastAPI inspection API & interactive web frontend for simulation results and agent audit events."""
 
 from __future__ import annotations
 
@@ -12,12 +12,20 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 
 OUTPUT_DIR = Path("output")
+UI_PATH = Path(__file__).parent / "ui.html"
 
 app = FastAPI(
     title="Autonomous Portfolio Management System",
     version="1.0.0",
     description="Yubi Problem 5 — 50-Client Multi-Agent Portfolio & Compliance Engine",
 )
+
+
+@app.get("/", response_class=HTMLResponse)
+def index() -> str:
+    if not UI_PATH.exists():
+        raise HTTPException(status_code=404, detail="Frontend UI not found.")
+    return UI_PATH.read_text(encoding="utf-8")
 
 
 @app.get("/health")
@@ -33,12 +41,63 @@ def get_summary() -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+@app.get("/aum-curve")
+def get_aum_curve() -> list[dict[str, Any]]:
+    path = OUTPUT_DIR / "aum_curve.csv"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="AUM curve not found.")
+    return pd.read_csv(path).to_dict(orient="records")
+
+
 @app.get("/clients")
 def list_clients() -> list[dict[str, Any]]:
     path = OUTPUT_DIR / "client_reports.csv"
     if not path.exists():
         raise HTTPException(status_code=404, detail="Client reports not found.")
     return pd.read_csv(path).to_dict(orient="records")
+
+
+@app.get("/events")
+def list_events(
+    agent: str | None = None,
+    event_type: str | None = None,
+    limit: int = 100,
+) -> list[dict[str, Any]]:
+    db_path = OUTPUT_DIR / "audit.db"
+    if not db_path.exists():
+        raise HTTPException(status_code=404, detail="Audit DB not found.")
+
+    clauses: list[str] = []
+    params: list[Any] = []
+    if agent:
+        clauses.append("agent = ?")
+        params.append(agent)
+    if event_type:
+        clauses.append("event_type = ?")
+        params.append(event_type)
+
+    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    params.append(limit)
+
+    conn = sqlite3.connect(db_path)
+    cur = conn.cursor()
+    cur.execute(
+        f"SELECT event_id, sim_date, client_id, agent, event_type, payload_json FROM events {where} ORDER BY sim_date DESC LIMIT ?",
+        params,
+    )
+    rows = cur.fetchall()
+    conn.close()
+    return [
+        {
+            "event_id": r[0],
+            "sim_date": r[1],
+            "client_id": r[2],
+            "agent": r[3],
+            "event_type": r[4],
+            "payload": json.loads(r[5]),
+        }
+        for r in rows
+    ]
 
 
 @app.get("/clients/{client_id}/events")
