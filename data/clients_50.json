@@ -1,0 +1,1327 @@
+[
+  {
+    "client_id": "C001",
+    "name": "Client_C001_Low",
+    "initial_capital": 1000000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "capital_preservation",
+    "horizon_years": 2,
+    "restricted_sectors": [],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C002",
+    "name": "Client_C002_Moderate",
+    "initial_capital": 2000000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "balanced_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C003",
+    "name": "Client_C003_High",
+    "initial_capital": 1500000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C004",
+    "name": "Client_C004_Low",
+    "initial_capital": 1000000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "capital_preservation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [
+      "ITC_EQ"
+    ],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C005",
+    "name": "Client_C005_Moderate",
+    "initial_capital": 3000000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "balanced_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "weapons",
+      "gambling"
+    ],
+    "restricted_tickers": [
+      "RELI_EQ"
+    ],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C006",
+    "name": "Client_C006_High",
+    "initial_capital": 800000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol",
+      "gambling"
+    ],
+    "restricted_tickers": [
+      "HAL_EQ",
+      "DELT_EQ"
+    ],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C007",
+    "name": "Client_C007_Low",
+    "initial_capital": 1500000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "capital_preservation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C008",
+    "name": "Client_C008_Moderate",
+    "initial_capital": 5000000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "balanced_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C009",
+    "name": "Client_C009_High",
+    "initial_capital": 5000000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C010",
+    "name": "Client_C010_Low",
+    "initial_capital": 5000000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "steady_income",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol"
+    ],
+    "restricted_tickers": [
+      "ITC_EQ"
+    ],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C011",
+    "name": "Client_C011_Moderate",
+    "initial_capital": 1500000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [
+      "RELI_EQ"
+    ],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C012",
+    "name": "Client_C012_High",
+    "initial_capital": 2000000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "weapons",
+      "gambling"
+    ],
+    "restricted_tickers": [
+      "HAL_EQ",
+      "DELT_EQ"
+    ],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C013",
+    "name": "Client_C013_Low",
+    "initial_capital": 1200000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "steady_income",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol",
+      "gambling"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C014",
+    "name": "Client_C014_Moderate",
+    "initial_capital": 2500000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C015",
+    "name": "Client_C015_High",
+    "initial_capital": 1200000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C016",
+    "name": "Client_C016_Low",
+    "initial_capital": 2500000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "capital_preservation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco"
+    ],
+    "restricted_tickers": [
+      "ITC_EQ"
+    ],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C017",
+    "name": "Client_C017_Moderate",
+    "initial_capital": 1000000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol"
+    ],
+    "restricted_tickers": [
+      "RELI_EQ"
+    ],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C018",
+    "name": "Client_C018_High",
+    "initial_capital": 1000000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "capital_appreciation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [
+      "HAL_EQ",
+      "DELT_EQ"
+    ],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C019",
+    "name": "Client_C019_Low",
+    "initial_capital": 2500000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "steady_income",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "weapons",
+      "gambling"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C020",
+    "name": "Client_C020_Moderate",
+    "initial_capital": 800000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol",
+      "gambling"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C021",
+    "name": "Client_C021_High",
+    "initial_capital": 5000000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C022",
+    "name": "Client_C022_Low",
+    "initial_capital": 3000000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "capital_preservation",
+    "horizon_years": 2,
+    "restricted_sectors": [],
+    "restricted_tickers": [
+      "ITC_EQ"
+    ],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C023",
+    "name": "Client_C023_Moderate",
+    "initial_capital": 5000000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco"
+    ],
+    "restricted_tickers": [
+      "RELI_EQ"
+    ],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C024",
+    "name": "Client_C024_High",
+    "initial_capital": 2500000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol"
+    ],
+    "restricted_tickers": [
+      "HAL_EQ",
+      "DELT_EQ"
+    ],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C025",
+    "name": "Client_C025_Low",
+    "initial_capital": 1000000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "capital_preservation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C026",
+    "name": "Client_C026_Moderate",
+    "initial_capital": 1500000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "weapons",
+      "gambling"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C027",
+    "name": "Client_C027_High",
+    "initial_capital": 1000000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol",
+      "gambling"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C028",
+    "name": "Client_C028_Low",
+    "initial_capital": 1000000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "steady_income",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [
+      "ITC_EQ"
+    ],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C029",
+    "name": "Client_C029_Moderate",
+    "initial_capital": 2000000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [],
+    "restricted_tickers": [
+      "RELI_EQ"
+    ],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C030",
+    "name": "Client_C030_High",
+    "initial_capital": 2500000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco"
+    ],
+    "restricted_tickers": [
+      "HAL_EQ",
+      "DELT_EQ"
+    ],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C031",
+    "name": "Client_C031_Low",
+    "initial_capital": 2500000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "steady_income",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C032",
+    "name": "Client_C032_Moderate",
+    "initial_capital": 1500000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C033",
+    "name": "Client_C033_High",
+    "initial_capital": 1000000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "weapons",
+      "gambling"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C034",
+    "name": "Client_C034_Low",
+    "initial_capital": 5000000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "capital_preservation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol",
+      "gambling"
+    ],
+    "restricted_tickers": [
+      "ITC_EQ"
+    ],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C035",
+    "name": "Client_C035_Moderate",
+    "initial_capital": 1200000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [
+      "RELI_EQ"
+    ],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C036",
+    "name": "Client_C036_High",
+    "initial_capital": 3000000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "capital_appreciation",
+    "horizon_years": 2,
+    "restricted_sectors": [],
+    "restricted_tickers": [
+      "HAL_EQ",
+      "DELT_EQ"
+    ],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C037",
+    "name": "Client_C037_Low",
+    "initial_capital": 5000000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "capital_preservation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C038",
+    "name": "Client_C038_Moderate",
+    "initial_capital": 2500000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "balanced_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C039",
+    "name": "Client_C039_High",
+    "initial_capital": 1500000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "aggressive_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C040",
+    "name": "Client_C040_Low",
+    "initial_capital": 2500000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "steady_income",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "weapons",
+      "gambling"
+    ],
+    "restricted_tickers": [
+      "ITC_EQ"
+    ],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C041",
+    "name": "Client_C041_Moderate",
+    "initial_capital": 2000000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "balanced_growth",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol",
+      "gambling"
+    ],
+    "restricted_tickers": [
+      "RELI_EQ"
+    ],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C042",
+    "name": "Client_C042_High",
+    "initial_capital": 1500000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "capital_appreciation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [
+      "HAL_EQ",
+      "DELT_EQ"
+    ],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C043",
+    "name": "Client_C043_Low",
+    "initial_capital": 1500000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "steady_income",
+    "horizon_years": 2,
+    "restricted_sectors": [],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C044",
+    "name": "Client_C044_Moderate",
+    "initial_capital": 3000000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C045",
+    "name": "Client_C045_High",
+    "initial_capital": 1200000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "capital_appreciation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C046",
+    "name": "Client_C046_Low",
+    "initial_capital": 1200000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "capital_preservation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [
+      "ITC_EQ"
+    ],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C047",
+    "name": "Client_C047_Moderate",
+    "initial_capital": 5000000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "weapons",
+      "gambling"
+    ],
+    "restricted_tickers": [
+      "RELI_EQ"
+    ],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  },
+  {
+    "client_id": "C048",
+    "name": "Client_C048_High",
+    "initial_capital": 3000000.0,
+    "risk_tolerance": "HIGH",
+    "investment_goal": "capital_appreciation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "alcohol",
+      "gambling"
+    ],
+    "restricted_tickers": [
+      "HAL_EQ",
+      "DELT_EQ"
+    ],
+    "max_single_asset_pct": 0.25,
+    "max_sector_pct": 0.45,
+    "equity_bounds": [
+      0.6,
+      0.85
+    ],
+    "bond_bounds": [
+      0.05,
+      0.3
+    ],
+    "min_cash_pct": 0.05,
+    "max_portfolio_vol": 0.26,
+    "rebalance_drift_threshold": 0.06
+  },
+  {
+    "client_id": "C049",
+    "name": "Client_C049_Low",
+    "initial_capital": 2500000.0,
+    "risk_tolerance": "LOW",
+    "investment_goal": "capital_preservation",
+    "horizon_years": 2,
+    "restricted_sectors": [
+      "tobacco",
+      "fossil_fuels"
+    ],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.15,
+    "max_sector_pct": 0.35,
+    "equity_bounds": [
+      0.15,
+      0.35
+    ],
+    "bond_bounds": [
+      0.4,
+      0.65
+    ],
+    "min_cash_pct": 0.15,
+    "max_portfolio_vol": 0.11,
+    "rebalance_drift_threshold": 0.04
+  },
+  {
+    "client_id": "C050",
+    "name": "Client_C050_Moderate",
+    "initial_capital": 1200000.0,
+    "risk_tolerance": "MODERATE",
+    "investment_goal": "wealth_accumulation",
+    "horizon_years": 2,
+    "restricted_sectors": [],
+    "restricted_tickers": [],
+    "max_single_asset_pct": 0.2,
+    "max_sector_pct": 0.4,
+    "equity_bounds": [
+      0.4,
+      0.65
+    ],
+    "bond_bounds": [
+      0.2,
+      0.45
+    ],
+    "min_cash_pct": 0.08,
+    "max_portfolio_vol": 0.17,
+    "rebalance_drift_threshold": 0.05
+  }
+]
