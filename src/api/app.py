@@ -42,6 +42,10 @@ class ComplianceTestRequest(BaseModel):
     action: OrderAction = OrderAction.BUY
     quantity: float = Field(default=50.0, gt=0)
 
+
+class VerifyKeyRequest(BaseModel):
+    gemini_api_key: str = Field(min_length=1, repr=False)
+
 app = FastAPI(
     title="Autonomous Portfolio Management System",
     version="1.0.0",
@@ -190,6 +194,21 @@ def export_summary_json() -> FileResponse:
     if not path.exists():
         raise HTTPException(status_code=404, detail="Summary JSON not found.")
     return FileResponse(path, media_type="application/json", filename="summary.json")
+
+
+@app.post("/api/verify-gemini-key")
+def verify_gemini_key(req: VerifyKeyRequest) -> dict[str, Any]:
+    key = req.gemini_api_key.strip()
+    if not key:
+        return {"valid": False, "detail": "API key is empty."}
+    client = GeminiClient(api_key=key, timeout_s=5.0)
+    res = client.generate_json(
+        'Return JSON {"ok": true}.',
+        "Verify API key connectivity.",
+    )
+    if res is not None:
+        return {"valid": True, "detail": "Gemini API key verified."}
+    return {"valid": False, "detail": "Key verification failed (invalid key, quota, or network error)."}
 
 
 @app.post("/api/simulate")

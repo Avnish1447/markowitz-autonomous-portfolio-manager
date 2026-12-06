@@ -84,6 +84,17 @@ def test_frontend_and_api_endpoints(tmp_path: Path, monkeypatch) -> None:
     assert res_sim.json()["num_trading_days"] == 30
     assert res_sim.json()["executed_compliance_breaches"] == 0
 
+    # Verify Gemini key check endpoint (mocked invalid & valid)
+    monkeypatch.setattr(api_app.GeminiClient, "generate_json", lambda self, s, u: None)
+    bad_key = client.post("/api/verify-gemini-key", json={"gemini_api_key": "invalid-key"})
+    assert bad_key.status_code == 200
+    assert bad_key.json()["valid"] is False
+
+    monkeypatch.setattr(api_app.GeminiClient, "generate_json", lambda self, s, u: {"ok": True})
+    good_key = client.post("/api/verify-gemini-key", json={"gemini_api_key": "valid-key"})
+    assert good_key.status_code == 200
+    assert good_key.json()["valid"] is True
+
 
 def test_missing_output_returns_404(tmp_path: Path, monkeypatch) -> None:
     missing_dir = tmp_path / "missing_output"
