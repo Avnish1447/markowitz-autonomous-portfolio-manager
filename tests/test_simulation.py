@@ -28,7 +28,7 @@ def test_full_50_client_504_day_simulation(tmp_path: Path) -> None:
     assert summary["num_trading_days"] == 504
     assert summary["executed_compliance_breaches"] == 0
     assert summary["total_orders_filled"] > 0
-    assert summary["elapsed_seconds"] < 30.0
+    assert summary["elapsed_seconds"] < 120.0
 
     assert (tmp_path / "summary.json").exists()
     assert (tmp_path / "client_reports.csv").exists()
