@@ -700,6 +700,14 @@
 
     <!-- CLIENTS TAB -->
     <section id="tab-clients" role="tabpanel" aria-labelledby="btn-tab-clients" class="hidden">
+      <div class="action-bar">
+        <div class="action-desc">
+          <strong>Isolated Client Accounts (C001–C050):</strong> Each account maintains separate cash, holdings, volatility ceilings, and sector/ticker restrictions. Select any account to inspect its mandate, quantitative risk metrics, and full trade/agent audit trail.
+        </div>
+        <div class="action-controls">
+          <a class="btn" href="/export/clients.csv" download="client_reports.csv">Export All 50 Clients (CSV)</a>
+        </div>
+      </div>
       <div class="grid-overview">
         <div class="card">
           <div class="card-head">
@@ -724,6 +732,8 @@
                   <th class="num">Initial (₹)</th>
                   <th class="num">Final (₹)</th>
                   <th class="num">Return</th>
+                  <th class="num">CAGR</th>
+                  <th class="num">Vol</th>
                   <th class="num">Sharpe</th>
                   <th class="num">Max DD</th>
                 </tr>
@@ -735,8 +745,13 @@
         <div class="card">
           <div class="card-head">
             <h2 id="client-detail-title">Select a client account</h2>
-            <span class="meta" id="client-events-count"></span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="meta" id="client-events-count"></span>
+              <button type="button" class="btn btn-danger hidden" id="btn-client-stress" onclick="stressTestSelectedClient()">Stress-Test Compliance</button>
+              <button type="button" class="btn hidden" id="btn-client-export" onclick="exportSelectedClientJson()">Export JSON</button>
+            </div>
           </div>
+          <div id="client-stress-result" class="tester-result hidden" style="margin-top:0;margin-bottom:12px;"></div>
           <div id="client-mandate-box" class="hidden"></div>
           <div class="scroll" id="client-events-box">
             <div class="empty-state">
@@ -883,6 +898,9 @@
         Plotly.Plots.resize("chart-scatter");
       }
       if (name === "agents") loadAgentEvents();
+      if (name === "clients" && !selectedClientId && allClients.length) {
+        selectClient(allClients[0].client_id);
+      }
     }
 
     async function init() {
@@ -1007,7 +1025,7 @@
 
       const tbody = document.getElementById("clients-tbody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">No client accounts match your current filters. Clear the search box or select All Risk Tiers.</div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state">No client accounts match your current filters. Clear the search box or select All Risk Tiers.</div></td></tr>`;
         return;
       }
 
@@ -1026,6 +1044,8 @@
             <td class="num">${fmtINR(c.initial_capital)}</td>
             <td class="num">${fmtINR(c.final_value)}</td>
             <td class="num" style="color:${retColor};font-weight:600;">${escapeHtml(c.total_return_pct)}%</td>
+            <td class="num">${escapeHtml(c.cagr_pct)}%</td>
+            <td class="num">${escapeHtml(c.annualized_vol_pct)}%</td>
             <td class="num">${escapeHtml(c.sharpe_ratio)}</td>
             <td class="num">${escapeHtml(c.max_drawdown_pct)}%</td>
           </tr>
@@ -1123,10 +1143,56 @@
       }
     }
 
+    let selectedClientBundle = null;
+
+    async function stressTestSelectedClient() {
+      if (!selectedClientBundle) return;
+      const { profile } = selectedClientBundle;
+      const outEl = document.getElementById("client-stress-result");
+      outEl.classList.remove("hidden", "blocked", "approved");
+      outEl.innerHTML = "Running live compliance stress test…";
+      const sectorMap = { tobacco: "ITC_EQ", alcohol: "UBBL_EQ", fossil_fuels: "RELI_EQ", weapons: "HAL_EQ", gambling: "DELT_EQ" };
+      const badTicker = (profile.restricted_tickers && profile.restricted_tickers[0])
+        || (profile.restricted_sectors && sectorMap[profile.restricted_sectors[0]])
+        || "ITC_EQ";
+      try {
+        const res = await fetch("/api/test-compliance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ client_id: profile.client_id, ticker: badTicker, action: "BUY", quantity: 500 })
+        }).then(r => r.json());
+        if (res.approved) {
+          outEl.classList.add("approved");
+          outEl.innerHTML = `<strong>APPROVED:</strong> BUY 500 ${escapeHtml(badTicker)} passed all ${res.checked_rules.length} rules.`;
+        } else {
+          outEl.classList.add("blocked");
+          const viols = res.violations.map(v => `<li>${escapeHtml(v)}</li>`).join("");
+          outEl.innerHTML = `<strong>BLOCKED BY COMPLIANCE ENGINE (BUY 500 ${escapeHtml(badTicker)}):</strong><ul style="margin:6px 0 0 18px;">${viols}</ul>`;
+        }
+      } catch (err) {
+        outEl.classList.add("blocked");
+        outEl.textContent = "Stress test failed: " + err.message;
+      }
+    }
+
+    function exportSelectedClientJson() {
+      if (!selectedClientBundle) return;
+      const blob = new Blob([JSON.stringify(selectedClientBundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${selectedClientBundle.profile.client_id}_audit.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
     async function selectClient(clientId) {
       selectedClientId = clientId;
       renderClientsTable();
       document.getElementById("client-detail-title").textContent = `Audit & Trade History — ${clientId}`;
+      document.getElementById("client-stress-result").classList.add("hidden");
+      document.getElementById("btn-client-stress").classList.remove("hidden");
+      document.getElementById("btn-client-export").classList.remove("hidden");
       const countEl = document.getElementById("client-events-count");
       const box = document.getElementById("client-events-box");
       const mandateBox = document.getElementById("client-mandate-box");
@@ -1138,6 +1204,8 @@
           fetchJson(`/clients/${encodeURIComponent(clientId)}/profile`),
           fetchJson(`/clients/${encodeURIComponent(clientId)}/events?limit=80`),
         ]);
+        const metrics = allClients.find(c => c.client_id === clientId) || {};
+        selectedClientBundle = { profile, metrics, events };
 
         const secRestr = profile.restricted_sectors?.length ? profile.restricted_sectors.join(", ") : "None";
         const tickRestr = profile.restricted_tickers?.length ? profile.restricted_tickers.join(", ") : "None";
@@ -1149,6 +1217,8 @@
           <div class="mandate-item"><div class="m-label">Equity Bounds</div><div class="m-val">${(profile.equity_bounds[0]*100).toFixed(0)}% – ${(profile.equity_bounds[1]*100).toFixed(0)}%</div></div>
           <div class="mandate-item"><div class="m-label">Min Cash Floor</div><div class="m-val">${(profile.min_cash_pct*100).toFixed(0)}%</div></div>
           <div class="mandate-item"><div class="m-label">Max Single Asset</div><div class="m-val">${(profile.max_single_asset_pct*100).toFixed(0)}%</div></div>
+          <div class="mandate-item"><div class="m-label">Sortino / VaR 95%</div><div class="m-val">${escapeHtml(metrics.sortino_ratio ?? "N/A")} / ${escapeHtml(metrics.var_95_daily_pct ?? "N/A")}%</div></div>
+          <div class="mandate-item"><div class="m-label">Max Vol Ceiling</div><div class="m-val">${(profile.max_portfolio_vol*100).toFixed(0)}%</div></div>
         `;
 
         countEl.textContent = `${events.length} recent events`;
