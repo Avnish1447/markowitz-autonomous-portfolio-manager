@@ -15,14 +15,18 @@ from src.reporting.dashboard import generate_dashboard
 from src.simulation.engine import SimulationEngine
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Autonomous Multi-Agent Portfolio Management System")
     parser.add_argument("--market-data", default="data/market_data.csv", help="Path to historical market CSV")
     parser.add_argument("--clients", default="data/clients_50.json", help="Path to client profiles JSON")
     parser.add_argument("--universe", default=None, help="Optional path to custom asset universe JSON")
     parser.add_argument("--output", default="output", help="Directory for simulation artifacts")
     parser.add_argument("--days", type=int, default=504, help="Trading days if generating default market data")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+
+    if args.days < 1:
+        print(f"ERROR: --days must be >= 1 (got {args.days})", file=sys.stderr)
+        return 2
 
     market_path = Path(args.market_data)
     clients_path = Path(args.clients)
