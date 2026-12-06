@@ -150,11 +150,12 @@ class ComplianceEngine:
                 f"Insufficient cash: order requires {gross + est_cost:.2f}, available {portfolio.cash:.2f}."
             )
 
-        post_total = post_cash + sum(
-            q * val_prices[t]
+        valid_holdings = {
+            t: q * val_prices[t]
             for t, q in post_holdings.items()
             if q > 0 and t in val_prices and math.isfinite(val_prices[t]) and val_prices[t] > 0
-        )
+        }
+        post_total = post_cash + sum(valid_holdings.values())
         if post_total > 0 and order.action == OrderAction.BUY:
             post_cash_pct = post_cash / post_total
             if post_cash_pct + 1e-6 < client.min_cash_pct:
@@ -173,9 +174,9 @@ class ComplianceEngine:
         # 7. Sector concentration cap (on BUY)
         if post_total > 0 and order.action == OrderAction.BUY:
             sector_val = sum(
-                q * val_prices[t]
-                for t, q in post_holdings.items()
-                if q > 0 and t in val_prices and t in self.universe and self.universe[t].sector == asset.sector
+                v
+                for t, v in valid_holdings.items()
+                if t in self.universe and self.universe[t].sector == asset.sector
             )
             post_sector_pct = sector_val / post_total
             if post_sector_pct > client.max_sector_pct + 1e-4:
@@ -187,9 +188,9 @@ class ComplianceEngine:
         if post_total > 0 and order.action == OrderAction.BUY:
             if asset.asset_class == AssetClass.EQUITY:
                 eq_val = sum(
-                    q * val_prices[t]
-                    for t, q in post_holdings.items()
-                    if q > 0 and t in val_prices and t in self.universe and self.universe[t].asset_class == AssetClass.EQUITY
+                    v
+                    for t, v in valid_holdings.items()
+                    if t in self.universe and self.universe[t].asset_class == AssetClass.EQUITY
                 )
                 if (eq_val / post_total) > client.equity_bounds[1] + 1e-4:
                     violations.append(
@@ -197,9 +198,9 @@ class ComplianceEngine:
                     )
             elif asset.asset_class == AssetClass.BOND:
                 bd_val = sum(
-                    q * val_prices[t]
-                    for t, q in post_holdings.items()
-                    if q > 0 and t in val_prices and t in self.universe and self.universe[t].asset_class == AssetClass.BOND
+                    v
+                    for t, v in valid_holdings.items()
+                    if t in self.universe and self.universe[t].asset_class == AssetClass.BOND
                 )
                 if (bd_val / post_total) > client.bond_bounds[1] + 1e-4:
                     violations.append(
