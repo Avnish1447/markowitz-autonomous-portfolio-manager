@@ -314,3 +314,99 @@ def test_receipt_to_cash_reconciliation() -> None:
 
     assert pf.cash >= 0.0
     assert abs((initial_cash + sum(r.net_cash_delta for r in receipts)) - pf.cash) < 1e-6
+
+
+def test_propose_rebalance_uses_valuation_prices_on_missing_price_day() -> None:
+    from src.agents.portfolio import PortfolioAgent
+    from src.models import MarketRegime, MarketSnapshot, OrderAction, ResearchReport, RiskAssessment
+
+    universe = get_universe_map()
+    client = ClientProfile(
+        client_id="C_VAL",
+        name="Valuation Prices Client",
+        initial_capital=1_000_000.0,
+        risk_tolerance=RiskTolerance.MODERATE,
+        investment_goal="balanced_growth",
+        restricted_sectors=[],
+        restricted_tickers=[],
+        max_single_asset_pct=0.25,
+        max_sector_pct=0.50,
+        equity_bounds=(0.30, 0.70),
+        bond_bounds=(0.20, 0.50),
+        min_cash_pct=0.05,
+        max_portfolio_vol=0.20,
+        rebalance_drift_threshold=0.05,
+    )
+
+    all_prices = {t: 1000.0 for t in universe}
+    missing_ticker = "TCS_EQ"
+    tradable_prices = {t: p for t, p in all_prices.items() if t != missing_ticker}
+
+    snapshot = MarketSnapshot(
+        date="2024-02-01",
+        prices=tradable_prices,
+        valuation_prices=all_prices,
+        daily_returns={t: 0.0 for t in universe},
+        missing_tickers=[missing_ticker],
+        regime=MarketRegime.SIDEWAYS,
+    )
+    research = ResearchReport(
+        date="2024-02-01",
+        regime=MarketRegime.SIDEWAYS,
+        market_summary="Neutral",
+        asset_scores={t: 0.05 for t in universe},
+        sector_outlook={},
+    )
+    risk = RiskAssessment(
+        client_id="C_VAL",
+        date="2024-02-01",
+        regime=MarketRegime.SIDEWAYS,
+        annualized_vol=0.10,
+        var_95_daily=0.01,
+        current_drawdown=0.02,
+        max_concentration_pct=0.20,
+        veto_risk_assets=False,
+        recommended_risk_scale=1.0,
+    )
+
+    agent = PortfolioAgent(universe)
+
+    # 1) When held missing-price ticker is valued via valuation_prices, no phantom drift occurs
+    pf_balanced = PortfolioState(
+        client_id="C_VAL",
+        cash=500_000.0,
+        holdings={missing_ticker: 500.0},
+        target_weights={missing_ticker: 0.50},
+    )
+    orders_no_drift, targets_no_drift = agent.propose_rebalance(
+        client=client,
+        portfolio=pf_balanced,
+        research=research,
+        risk=risk,
+        snapshot=snapshot,
+        force_rebalance=False,
+    )
+    assert orders_no_drift == []
+    assert targets_no_drift is None
+
+    # 2) When forced to rebalance, missing-price ticker is not traded and buys respect true NAV cash floor
+    pf_high_held = PortfolioState(
+        client_id="C_VAL",
+        cash=100_000.0,
+        holdings={missing_ticker: 900.0},
+        target_weights={missing_ticker: 0.50},
+    )
+    orders, target_w = agent.propose_rebalance(
+        client=client,
+        portfolio=pf_high_held,
+        research=research,
+        risk=risk,
+        snapshot=snapshot,
+        force_rebalance=True,
+    )
+    assert target_w is not None
+    assert all(o.ticker != missing_ticker for o in orders)
+    assert all(o.action == OrderAction.BUY for o in orders)
+    total_buy_gross = sum(o.quantity * o.estimated_price for o in orders)
+    # True NAV is 1,000,000 so 5% min_cash_pct reserves 50,000 (cannot spend > 50,000 of the 100,000 cash)
+    assert total_buy_gross <= 50_000.0

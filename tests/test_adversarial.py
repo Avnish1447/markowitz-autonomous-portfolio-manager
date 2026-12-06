@@ -152,3 +152,101 @@ def test_custom_universe_and_unseen_tickers(tmp_path) -> None:
     summary = engine.run()
     assert summary["executed_compliance_breaches"] == 0
     assert summary["total_orders_filled"] > 0
+
+
+def test_compliance_ignores_non_finite_and_non_positive_valuation_prices() -> None:
+    universe = get_universe_map()
+    comp = ComplianceEngine(universe)
+
+    # Tight sector/asset-class caps (0.30) so BUY of 40k on 100k portfolio (40%) breaches them
+    tight_client = ClientProfile(
+        client_id="C_VAL",
+        name="Valuation Guard Test",
+        initial_capital=100_000.0,
+        risk_tolerance=RiskTolerance.MODERATE,
+        investment_goal="balanced",
+        max_single_asset_pct=0.60,
+        max_sector_pct=0.30,
+        equity_bounds=(0.0, 0.30),
+        bond_bounds=(0.0, 0.30),
+        min_cash_pct=0.05,
+        max_portfolio_vol=0.25,
+    )
+
+    # 1. Equity BUY: INFY_EQ (same sector 'it', same asset_class 'EQUITY') has NaN/negative valuation price
+    eq_pf = PortfolioState(client_id="C_VAL", cash=100_000.0, holdings={"INFY_EQ": 10.0})
+    eq_order = ProposedOrder(
+        order_id="ORD-EQ-NAN",
+        client_id="C_VAL",
+        date="2024-01-05",
+        ticker="TCS_EQ",
+        action=OrderAction.BUY,
+        quantity=10.0,
+        estimated_price=4000.0,
+        reason="Test NaN valuation price guard for sector_val and eq_val",
+    )
+    for bad_price in (float("nan"), -100.0, 0.0):
+        res = comp.validate(
+            eq_order,
+            tight_client,
+            eq_pf,
+            prices={"TCS_EQ": 4000.0},
+            valuation_prices={"TCS_EQ": 4000.0, "INFY_EQ": bad_price},
+        )
+        assert not res.approved
+        assert any("Sector cap breach" in v for v in res.violations)
+        assert any("Equity ceiling breach" in v for v in res.violations)
+
+    # 2. Bond BUY: CORP_AAA (same asset_class 'BOND') has NaN valuation price
+    bd_pf = PortfolioState(client_id="C_VAL", cash=100_000.0, holdings={"CORP_AAA": 10.0})
+    bd_order = ProposedOrder(
+        order_id="ORD-BD-NAN",
+        client_id="C_VAL",
+        date="2024-01-05",
+        ticker="GSEC_10Y",
+        action=OrderAction.BUY,
+        quantity=400.0,
+        estimated_price=100.0,
+        reason="Test NaN valuation price guard for bd_val",
+    )
+    res_bd = comp.validate(
+        bd_order,
+        tight_client,
+        bd_pf,
+        prices={"GSEC_10Y": 100.0},
+        valuation_prices={"GSEC_10Y": 100.0, "CORP_AAA": float("nan")},
+    )
+    assert not res_bd.approved
+    assert any("Bond ceiling breach" in v for v in res_bd.violations)
+
+    # 3. Inf valuation price on another holding must not falsely trigger sector/equity/bond breaches
+    loose_client = ClientProfile(
+        client_id="C_VAL",
+        name="Valuation Guard Loose",
+        initial_capital=100_000.0,
+        risk_tolerance=RiskTolerance.MODERATE,
+        investment_goal="balanced",
+        max_single_asset_pct=0.60,
+        max_sector_pct=0.60,
+        equity_bounds=(0.0, 0.60),
+        bond_bounds=(0.0, 0.60),
+        min_cash_pct=0.05,
+        max_portfolio_vol=0.25,
+    )
+    res_eq_inf = comp.validate(
+        eq_order,
+        loose_client,
+        eq_pf,
+        prices={"TCS_EQ": 4000.0},
+        valuation_prices={"TCS_EQ": 4000.0, "INFY_EQ": float("inf")},
+    )
+    assert res_eq_inf.approved
+
+    res_bd_inf = comp.validate(
+        bd_order,
+        loose_client,
+        bd_pf,
+        prices={"GSEC_10Y": 100.0},
+        valuation_prices={"GSEC_10Y": 100.0, "CORP_AAA": float("inf")},
+    )
+    assert res_bd_inf.approved
