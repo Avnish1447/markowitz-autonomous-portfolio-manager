@@ -46,6 +46,8 @@ class AuditLedger:
             self._conn.close()
             raise
         self._buffer: list[AuditEvent] = []
+        self._jsonl_pending: list[AuditEvent] = []
+        self._closed: bool = False
 
     def __enter__(self) -> "AuditLedger":
         return self
@@ -64,48 +66,74 @@ class AuditLedger:
             self.flush()
 
     def flush(self) -> None:
-        if not self._buffer:
+        if not self._buffer and not self._jsonl_pending:
             return
-        rows = [
-            (
-                ev.event_id,
-                ev.sim_date,
-                ev.client_id,
-                ev.agent,
-                ev.event_type,
-                json.dumps(ev.payload),
-            )
-            for ev in self._buffer
-        ]
-        self._conn.executemany(
-            "INSERT OR IGNORE INTO events (event_id, sim_date, client_id, agent, event_type, payload_json) VALUES (?, ?, ?, ?, ?, ?)",
-            rows,
-        )
-        self._conn.commit()
-        with self.jsonl_path.open("a", encoding="utf-8") as f:
-            for ev in self._buffer:
-                f.write(ev.model_dump_json() + "\n")
-        self._buffer.clear()
+        if self._buffer:
+            batch = list(self._buffer)
+            rows = [
+                (
+                    ev.event_id,
+                    ev.sim_date,
+                    ev.client_id,
+                    ev.agent,
+                    ev.event_type,
+                    json.dumps(ev.payload),
+                )
+                for ev in batch
+            ]
+            with self._conn:
+                self._conn.executemany(
+                    "INSERT OR IGNORE INTO events (event_id, sim_date, client_id, agent, event_type, payload_json) VALUES (?, ?, ?, ?, ?, ?)",
+                    rows,
+                )
+            self._jsonl_pending.extend(batch)
+            self._buffer.clear()
+
+        if self._jsonl_pending:
+            lines = "".join(ev.model_dump_json() + "\n" for ev in self._jsonl_pending)
+            start_pos = self.jsonl_path.stat().st_size if self.jsonl_path.exists() else 0
+            with self.jsonl_path.open("a", encoding="utf-8") as f:
+                try:
+                    f.write(lines)
+                    f.flush()
+                except Exception:
+                    try:
+                        f.seek(start_pos)
+                        f.truncate(start_pos)
+                        f.flush()
+                    except Exception:
+                        pass
+                    raise
+            self._jsonl_pending.clear()
 
     def close(self) -> None:
+        if self._closed:
+            return
         try:
             self.flush()
         finally:
             self._conn.close()
+            self._closed = True
 
     def query_events(self, client_id: str | None = None, limit: int = 100) -> list[dict[str, Any]]:
+        if limit < 1:
+            raise ValueError("limit must be >= 1")
         self.flush()
         cur = self._conn.cursor()
-        if client_id:
-            cur.execute(
-                "SELECT event_id, sim_date, client_id, agent, event_type, payload_json FROM events WHERE client_id = ? ORDER BY sim_date DESC LIMIT ?",
-                (client_id, limit),
-            )
-        else:
-            cur.execute(
-                "SELECT event_id, sim_date, client_id, agent, event_type, payload_json FROM events ORDER BY sim_date DESC LIMIT ?",
-                (limit,),
-            )
+        try:
+            if client_id is not None:
+                cur.execute(
+                    "SELECT event_id, sim_date, client_id, agent, event_type, payload_json FROM events WHERE client_id = ? ORDER BY sim_date DESC LIMIT ?",
+                    (client_id, limit),
+                )
+            else:
+                cur.execute(
+                    "SELECT event_id, sim_date, client_id, agent, event_type, payload_json FROM events ORDER BY sim_date DESC LIMIT ?",
+                    (limit,),
+                )
+            rows = cur.fetchall()
+        finally:
+            cur.close()
         return [
             {
                 "event_id": r[0],
@@ -115,5 +143,5 @@ class AuditLedger:
                 "event_type": r[4],
                 "payload": json.loads(r[5]),
             }
-            for r in cur.fetchall()
+            for r in rows
         ]
