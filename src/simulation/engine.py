@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import time
 import uuid
 from pathlib import Path
@@ -42,7 +43,11 @@ def compute_client_metrics(
 
     rets = np.diff(arr) / np.maximum(arr[:-1], 1e-8)
     n_days = len(rets)
-    cagr = ((final_val / init_val) ** (252.0 / max(1, n_days))) - 1.0
+    cagr = (
+        ((final_val / init_val) ** (252.0 / max(1, n_days))) - 1.0
+        if final_val > 0
+        else -1.0
+    )
     ann_vol = float(np.std(rets, ddof=1) * np.sqrt(252.0)) if n_days > 1 else 0.0
 
     rf_daily = risk_free_annual / 252.0
@@ -86,7 +91,7 @@ class SimulationEngine:
     ) -> None:
         self.clients = clients
         self.feed = feed
-        self.universe = universe or get_universe_map()
+        self.universe = universe if universe is not None else get_universe_map()
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -108,14 +113,14 @@ class SimulationEngine:
         self, client: ClientProfile, portfolio: PortfolioState
     ) -> list[str]:
         breaches: list[str] = []
-        if portfolio.cash < -1e-6:
-            breaches.append(f"{client.client_id}: negative cash {portfolio.cash:.4f}")
+        if not math.isfinite(portfolio.cash) or portfolio.cash < -1e-6:
+            breaches.append(f"{client.client_id}: invalid/negative cash {portfolio.cash}")
 
         restricted_sectors = {s.lower() for s in client.restricted_sectors}
         for ticker, qty in portfolio.holdings.items():
-            if qty < -1e-8:
-                breaches.append(f"{client.client_id}: negative holding {ticker}={qty}")
-            if qty > 0:
+            if not math.isfinite(qty) or qty < -1e-8:
+                breaches.append(f"{client.client_id}: invalid/negative holding {ticker}={qty}")
+            elif qty > 0:
                 if ticker in client.restricted_tickers:
                     breaches.append(f"{client.client_id}: holds restricted ticker {ticker}")
                 meta = self.universe.get(ticker)
