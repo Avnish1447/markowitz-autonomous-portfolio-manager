@@ -1,0 +1,20 @@
+name: Docker Build & Run Verification
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  docker-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t yubi-portfolio-p5 .
+
+      - name: Run container end-to-end (tests + 50-client simulation)
+        run: docker run --rm yubi-portfolio-p5
