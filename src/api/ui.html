@@ -641,9 +641,8 @@
         <div style="display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:4px 10px;">
           <label for="gemini-api-key" style="font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;">Gemini Key:</label>
           <input id="gemini-api-key" type="password" placeholder="Optional GEMINI_API_KEY" aria-label="Optional Gemini API Key"
-                 style="width:155px;padding:4px 8px;font-size:12px;border:none;background:transparent;"
+                 style="width:170px;padding:4px 8px;font-size:12px;border:none;background:transparent;"
                  oninput="updateGeminiKeyStatus()" />
-          <button type="button" id="btn-verify-key" class="btn" style="padding:3px 9px;font-size:11px;" onclick="verifyGeminiKey()">Verify</button>
           <span id="gemini-key-pill" style="font-size:11px;font-weight:600;color:var(--muted);">Fallback</span>
         </div>
         <div class="badge loading" id="compliance-badge" aria-live="polite">
@@ -1161,41 +1160,57 @@
     }
 
     let verifiedGeminiKey = null;
+    let verifyDebounceTimer = null;
+
+    function isLikelyCompleteGeminiKey(val) {
+      if (val.startsWith("AQ.")) return val.length >= 53;
+      if (val.startsWith("AIza")) return val.length >= 39;
+      return val.length >= 39;
+    }
 
     function updateGeminiKeyStatus() {
       const val = document.getElementById("gemini-api-key").value.trim();
       const pill = document.getElementById("gemini-key-pill");
+      if (verifyDebounceTimer) {
+        clearTimeout(verifyDebounceTimer);
+        verifyDebounceTimer = null;
+      }
+
       if (!val) {
         verifiedGeminiKey = null;
         pill.textContent = "Fallback";
         pill.style.color = "var(--muted)";
-      } else if (verifiedGeminiKey && val === verifiedGeminiKey) {
-        pill.textContent = "Live Ready";
-        pill.style.color = "var(--green)";
-      } else {
-        verifiedGeminiKey = null;
-        pill.textContent = "Unverified";
-        pill.style.color = "var(--amber)";
-      }
-    }
-
-    async function verifyGeminiKey() {
-      const val = document.getElementById("gemini-api-key").value.trim();
-      const pill = document.getElementById("gemini-key-pill");
-      const btn = document.getElementById("btn-verify-key");
-      if (!val) {
-        updateGeminiKeyStatus();
         return;
       }
-      btn.disabled = true;
-      pill.textContent = "Checking…";
+      if (verifiedGeminiKey && val === verifiedGeminiKey) {
+        pill.textContent = "Live Ready";
+        pill.style.color = "var(--green)";
+        return;
+      }
+
+      verifiedGeminiKey = null;
+      if (!isLikelyCompleteGeminiKey(val)) {
+        pill.textContent = "Enter full key…";
+        pill.style.color = "var(--amber)";
+        return;
+      }
+
+      pill.textContent = "Verifying…";
       pill.style.color = "var(--muted)";
+      verifyDebounceTimer = setTimeout(() => verifyGeminiKey(val), 350);
+    }
+
+    async function verifyGeminiKey(expectedKey) {
+      const val = document.getElementById("gemini-api-key").value.trim();
+      const pill = document.getElementById("gemini-key-pill");
+      if (!val || val !== expectedKey) return;
       try {
         const res = await fetch("/api/verify-gemini-key", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ gemini_api_key: val })
         }).then(r => r.json());
+        if (document.getElementById("gemini-api-key").value.trim() !== val) return;
         if (res.valid) {
           verifiedGeminiKey = val;
           pill.textContent = "Live Ready";
@@ -1206,11 +1221,10 @@
           pill.style.color = "var(--red)";
         }
       } catch (_) {
+        if (document.getElementById("gemini-api-key").value.trim() !== val) return;
         verifiedGeminiKey = null;
         pill.textContent = "Check Failed";
         pill.style.color = "var(--red)";
-      } finally {
-        btn.disabled = false;
       }
     }
 
