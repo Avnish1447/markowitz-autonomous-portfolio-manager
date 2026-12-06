@@ -540,16 +540,66 @@
     .mandate-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 13px;
     }
-    .mandate-item .m-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .mandate-item .m-val { color: var(--navy); font-weight: 600; margin-top: 2px; }
+    .mandate-item .m-label { color: var(--muted); font-size: 12px; font-weight: 500; }
+    .mandate-item .m-val { color: var(--navy); font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .grid-clients {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .audit-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .audit-item {
+      padding: 12px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .audit-item:last-child { border-bottom: none; }
+    .audit-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .audit-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .audit-agent {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .audit-date {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .audit-body {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    @media (max-width: 1120px) {
+      .grid-clients { grid-template-columns: 1fr; }
+    }
 
     @media (max-width: 960px) {
       .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -587,9 +637,18 @@
         Autonomous Portfolio Management System
         <span class="subtitle">50 Accounts · 2-Year Horizon</span>
       </h1>
-      <div class="badge loading" id="compliance-badge" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="compliance-badge-text">Loading simulation</span>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:4px 10px;">
+          <label for="gemini-api-key" style="font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;">Gemini Key:</label>
+          <input id="gemini-api-key" type="password" placeholder="Optional GEMINI_API_KEY" aria-label="Optional Gemini API Key"
+                 style="width:170px;padding:4px 8px;font-size:12px;border:none;background:transparent;"
+                 oninput="updateGeminiKeyStatus()" />
+          <span id="gemini-key-pill" style="font-size:11px;font-weight:600;color:var(--muted);">Fallback</span>
+        </div>
+        <div class="badge loading" id="compliance-badge" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="compliance-badge-text">Loading simulation</span>
+        </div>
       </div>
     </div>
   </header>
@@ -615,7 +674,13 @@
           <strong>Autonomous 5-Agent Portfolio Simulation:</strong> Managing 50 isolated client accounts across 4 market regimes (Bull → Sideways → -22% Crash → Recovery) with unbypassable deterministic compliance.
         </div>
         <div class="action-controls">
-          <input id="sim-seed" type="number" value="2025" min="1" max="999999" style="width:92px;flex:0 0 auto;" title="Market seed" aria-label="Simulation seed" />
+          <label for="sim-seed" style="font-size:12.5px;font-weight:600;color:var(--muted);">Market Seed:</label>
+          <select id="sim-seed" aria-label="Market seed" style="min-width:170px;">
+            <option value="2025">2025 (Default 4-Regime)</option>
+            <option value="42">42 (Alt Market Path)</option>
+            <option value="777">777 (Volatile Path)</option>
+            <option value="9999">9999 (Out-of-Sample)</option>
+          </select>
           <button type="button" class="btn btn-primary" id="btn-run-sim" onclick="runLiveSimulation()">Re-Run Simulation</button>
           <button type="button" class="btn btn-danger" onclick="toggleComplianceTester()">Test Compliance Gate</button>
           <a class="btn" href="/export/clients.csv" download="client_reports.csv">Export CSV</a>
@@ -708,7 +773,7 @@
           <a class="btn" href="/export/clients.csv" download="client_reports.csv">Export All 50 Clients (CSV)</a>
         </div>
       </div>
-      <div class="grid-overview">
+      <div class="grid-clients">
         <div class="card">
           <div class="card-head">
             <h2>Client Portfolios</h2>
@@ -1094,16 +1159,29 @@
       document.getElementById("compliance-tester-panel").classList.toggle("hidden");
     }
 
+    function updateGeminiKeyStatus() {
+      const val = document.getElementById("gemini-api-key").value.trim();
+      const pill = document.getElementById("gemini-key-pill");
+      if (val) {
+        pill.textContent = "Live Ready";
+        pill.style.color = "var(--green)";
+      } else {
+        pill.textContent = "Fallback";
+        pill.style.color = "var(--muted)";
+      }
+    }
+
     async function runLiveSimulation() {
       const btn = document.getElementById("btn-run-sim");
       const seed = Number(document.getElementById("sim-seed").value || 2025);
+      const apiKey = document.getElementById("gemini-api-key").value.trim() || null;
       btn.disabled = true;
-      btn.textContent = "Running 50-Client Sim…";
+      btn.textContent = apiKey ? "Running with Gemini…" : "Running 50-Client Sim…";
       try {
         await fetch("/api/simulate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ days: 504, rebalance_every_days: 21, seed })
+          body: JSON.stringify({ days: 504, rebalance_every_days: 21, seed, gemini_api_key: apiKey })
         }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
         await init();
       } catch (err) {
@@ -1226,19 +1304,20 @@
           box.innerHTML = `<div class="empty-state">No events recorded for ${escapeHtml(clientId)}.</div>`;
           return;
         }
-        box.innerHTML = `<table>
-          <thead><tr><th>Date</th><th>Agent</th><th>Event</th><th>Details</th></tr></thead>
-          <tbody>
-            ${events.map(e => `
-              <tr>
-                <td style="white-space:nowrap;">${escapeHtml(e.sim_date)}</td>
-                <td style="white-space:nowrap;">${escapeHtml(e.agent)}</td>
-                <td><span class="pill ${escapeHtml(e.event_type)}">${escapeHtml(e.event_type)}</span></td>
-                <td><div class="payload">${fmtPayload(e.payload, e.event_type)}</div></td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>`;
+        box.innerHTML = `<div class="audit-list">
+          ${events.map(e => `
+            <article class="audit-item">
+              <div class="audit-meta">
+                <div class="audit-meta-left">
+                  <span class="pill ${escapeHtml(e.event_type)}">${escapeHtml(e.event_type)}</span>
+                  <span class="audit-agent">${escapeHtml(e.agent)}</span>
+                </div>
+                <time class="audit-date">${escapeHtml(e.sim_date)}</time>
+              </div>
+              <div class="audit-body">${fmtPayload(e.payload, e.event_type)}</div>
+            </article>
+          `).join("")}
+        </div>`;
       } catch (err) {
         countEl.textContent = "Error";
         box.innerHTML = `<div class="empty-state">Couldn’t load audit history for ${escapeHtml(clientId)} (${escapeHtml(err.message)}). Select the account again to retry.</div>`;

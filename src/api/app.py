@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from src.agents.compliance import ComplianceEngine
+from src.agents.llm_client import GeminiClient
 from src.market.clients import generate_50_clients, load_clients, save_clients
 from src.market.data_feed import MarketDataFeed
 from src.market.generator import generate_market_data
@@ -32,6 +33,7 @@ class SimulateRequest(BaseModel):
     days: int = Field(default=504, ge=30, le=756)
     rebalance_every_days: int = Field(default=21, ge=1, le=63)
     seed: int = Field(default=2025, ge=1, le=999999)
+    gemini_api_key: str | None = Field(default=None, repr=False)
 
 
 class ComplianceTestRequest(BaseModel):
@@ -203,11 +205,17 @@ def run_simulation_api(req: SimulateRequest) -> dict[str, Any]:
     feed = MarketDataFeed(df)
     universe = infer_universe_from_tickers(feed.tickers, get_universe_map())
 
+    llm_client = (
+        GeminiClient(api_key=req.gemini_api_key.strip())
+        if req.gemini_api_key and req.gemini_api_key.strip()
+        else None
+    )
     engine = SimulationEngine(
         clients=clients,
         feed=feed,
         universe=universe,
         output_dir=OUTPUT_DIR,
+        llm_client=llm_client,
     )
     summary = engine.run(rebalance_every_days=req.rebalance_every_days)
     generate_dashboard(OUTPUT_DIR, summary)
