@@ -31,6 +31,7 @@ class MarketDataFeed:
             self._df[t] = pd.to_numeric(self._df[t], errors="coerce")
         self._cursor_idx: int = 0
         self._last_known_prices: dict[str, float] = {}
+        self._last_snapshot_idx: int | None = None
 
     @classmethod
     def from_csv(cls, path: str | Path) -> "MarketDataFeed":
@@ -56,18 +57,45 @@ class MarketDataFeed:
 
     def history_as_of(self, date: str, lookback: int | None = None) -> pd.DataFrame:
         """Return historical DataFrame strictly <= `date` (and <= active cursor)."""
-        if date > self.current_date:
+        if lookback is not None and lookback <= 0:
+            raise ValueError(f"lookback must be a positive integer, got {lookback}")
+        if isinstance(date, (list, tuple, pd.Series, pd.Index, np.ndarray)):
+            raise ValueError(f"Invalid date: {date!r}")
+        try:
+            ts = pd.to_datetime(date)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid date: {date!r}") from exc
+        if not isinstance(ts, pd.Timestamp) or pd.isna(ts):
+            raise ValueError(f"Invalid date: {date!r}")
+        norm_date = ts.strftime("%Y-%m-%d")
+
+        if norm_date > self.current_date:
             raise LookAheadBiasError(
-                f"Look-ahead violation: requested {date} > active cursor {self.current_date}"
+                f"Look-ahead violation: requested {norm_date} > active cursor {self.current_date}"
             )
-        hist = self._df[self._df["date"] <= date]
+        hist = self._df[self._df["date"] <= norm_date]
         if lookback is not None and len(hist) > lookback:
             hist = hist.iloc[-lookback:]
         return hist.copy()
 
+    def _rebuild_last_known_prices(self, idx: int) -> dict[str, float]:
+        """Compute last valid price for each ticker using strictly rows <= idx."""
+        rebuilt: dict[str, float] = {}
+        if idx < 0:
+            return rebuilt
+        for t in self._tickers:
+            col = self._df[t].iloc[: idx + 1].to_numpy(dtype=float)
+            valid_mask = np.isfinite(col) & (col > 0)
+            if valid_mask.any():
+                last_valid_pos = int(np.flatnonzero(valid_mask)[-1])
+                rebuilt[t] = float(col[last_valid_pos])
+        return rebuilt
+
     def snapshot(self, idx: int) -> MarketSnapshot:
         """Advance cursor to `idx` and return the day's MarketSnapshot with missing-data detection."""
         self.set_cursor(idx)
+        if self._last_snapshot_idx is None or idx != self._last_snapshot_idx + 1:
+            self._last_known_prices = self._rebuild_last_known_prices(idx - 1)
         row = self._df.iloc[idx]
         date = str(row["date"])
 
@@ -82,6 +110,7 @@ class MarketDataFeed:
                 prices[t] = fval
                 self._last_known_prices[t] = fval
 
+        self._last_snapshot_idx = idx
         valuation_prices = dict(self._last_known_prices)
         valuation_prices.update(prices)
 
