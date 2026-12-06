@@ -11,3 +11,9 @@ output/
 *.jsonl
 .env
 .DS_Store
+
+# Agent & Tooling Artifacts
+.agents/
+.gemini/
+.impeccable/
+unslop/
