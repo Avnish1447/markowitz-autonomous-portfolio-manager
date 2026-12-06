@@ -11,16 +11,58 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from pydantic import BaseModel, Field
+
+from src.agents.compliance import ComplianceEngine
+from src.market.clients import generate_50_clients, load_clients, save_clients
+from src.market.data_feed import MarketDataFeed
+from src.market.generator import generate_market_data
+from src.market.universe import get_universe_map, infer_universe_from_tickers
+from src.models import OrderAction, PortfolioState, ProposedOrder
+from src.reporting.dashboard import generate_dashboard
+from src.simulation.engine import SimulationEngine
 
 OUTPUT_DIR = Path("output")
+DATA_DIR = Path("data")
 UI_PATH = Path(__file__).parent / "ui.html"
+
+
+class SimulateRequest(BaseModel):
+    days: int = Field(default=504, ge=30, le=756)
+    rebalance_every_days: int = Field(default=21, ge=1, le=63)
+    seed: int = Field(default=2025, ge=1, le=999999)
+
+
+class ComplianceTestRequest(BaseModel):
+    client_id: str = "C002"
+    ticker: str = "ITC_EQ"
+    action: OrderAction = OrderAction.BUY
+    quantity: float = Field(default=50.0, gt=0)
 
 app = FastAPI(
     title="Autonomous Portfolio Management System",
     version="1.0.0",
     description="Yubi Problem 5 — 50-Client Multi-Agent Portfolio & Compliance Engine",
 )
+
+
+def _parse_json(raw: str, source: str) -> Any:
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise HTTPException(status_code=500, detail=f"Malformed JSON in {source}.") from exc
+
+
+def _row_to_event(row: tuple[Any, ...]) -> dict[str, Any]:
+    return {
+        "event_id": row[0],
+        "sim_date": row[1],
+        "client_id": row[2],
+        "agent": row[3],
+        "event_type": row[4],
+        "payload": _parse_json(row[5], f"event {row[0]} payload"),
+    }
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -40,7 +82,7 @@ def get_summary() -> dict[str, Any]:
     path = OUTPUT_DIR / "summary.json"
     if not path.exists():
         raise HTTPException(status_code=404, detail="Simulation not run yet. Execute `make run`.")
-    return json.loads(path.read_text(encoding="utf-8"))
+    return _parse_json(path.read_text(encoding="utf-8"), "summary.json")
 
 
 @app.get("/aum-curve")
@@ -90,17 +132,7 @@ def list_events(
             params,
         )
         rows = cur.fetchall()
-    return [
-        {
-            "event_id": r[0],
-            "sim_date": r[1],
-            "client_id": r[2],
-            "agent": r[3],
-            "event_type": r[4],
-            "payload": json.loads(r[5]),
-        }
-        for r in rows
-    ]
+    return [_row_to_event(r) for r in rows]
 
 
 @app.get("/clients/{client_id}/events")
@@ -118,17 +150,7 @@ def get_client_events(
             (client_id, limit),
         )
         rows = cur.fetchall()
-    return [
-        {
-            "event_id": r[0],
-            "sim_date": r[1],
-            "client_id": r[2],
-            "agent": r[3],
-            "event_type": r[4],
-            "payload": json.loads(r[5]),
-        }
-        for r in rows
-    ]
+    return [_row_to_event(r) for r in rows]
 
 
 @app.get("/dashboard", response_class=HTMLResponse)
@@ -137,3 +159,104 @@ def view_dashboard() -> str:
     if not path.exists():
         raise HTTPException(status_code=404, detail="Dashboard not generated yet.")
     return path.read_text(encoding="utf-8")
+
+
+@app.get("/clients/{client_id}/profile")
+def get_client_profile(client_id: str) -> dict[str, Any]:
+    clients_path = DATA_DIR / "clients_50.json"
+    if not clients_path.exists():
+        clients = generate_50_clients()
+    else:
+        clients = load_clients(clients_path)
+    for c in clients:
+        if c.client_id == client_id:
+            return c.model_dump(mode="json")
+    raise HTTPException(status_code=404, detail=f"Client '{client_id}' not found.")
+
+
+@app.get("/export/clients.csv")
+def export_clients_csv() -> FileResponse:
+    path = OUTPUT_DIR / "client_reports.csv"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Client reports CSV not found.")
+    return FileResponse(path, media_type="text/csv", filename="client_reports.csv")
+
+
+@app.get("/export/summary.json")
+def export_summary_json() -> FileResponse:
+    path = OUTPUT_DIR / "summary.json"
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Summary JSON not found.")
+    return FileResponse(path, media_type="application/json", filename="summary.json")
+
+
+@app.post("/api/simulate")
+def run_simulation_api(req: SimulateRequest) -> dict[str, Any]:
+    clients_path = DATA_DIR / "clients_50.json"
+    if not clients_path.exists():
+        clients = generate_50_clients()
+        save_clients(clients, clients_path)
+    else:
+        clients = load_clients(clients_path)
+
+    df = generate_market_data(days=req.days, seed=req.seed)
+    feed = MarketDataFeed(df)
+    universe = infer_universe_from_tickers(feed.tickers, get_universe_map())
+
+    engine = SimulationEngine(
+        clients=clients,
+        feed=feed,
+        universe=universe,
+        output_dir=OUTPUT_DIR,
+    )
+    summary = engine.run(rebalance_every_days=req.rebalance_every_days)
+    generate_dashboard(OUTPUT_DIR, summary)
+    return summary
+
+
+@app.post("/api/test-compliance")
+def test_compliance_api(req: ComplianceTestRequest) -> dict[str, Any]:
+    clients_path = DATA_DIR / "clients_50.json"
+    clients = load_clients(clients_path) if clients_path.exists() else generate_50_clients()
+    client = next((c for c in clients if c.client_id == req.client_id), None)
+    if client is None:
+        raise HTTPException(status_code=404, detail=f"Client '{req.client_id}' not found.")
+
+    universe = get_universe_map()
+    market_path = DATA_DIR / "market_data.csv"
+    if market_path.exists():
+        feed = MarketDataFeed.from_csv(market_path)
+        snap = feed.snapshot(len(feed.dates) - 1)
+        prices = snap.prices
+        date_str = snap.date
+    else:
+        prices = {t: 500.0 for t in universe}
+        date_str = "2025-12-04"
+
+    est_price = prices.get(req.ticker, 500.0)
+    pf = PortfolioState(client_id=client.client_id, cash=client.initial_capital)
+    order = ProposedOrder(
+        order_id="ORD-LIVE-TEST",
+        client_id=client.client_id,
+        date=date_str,
+        ticker=req.ticker,
+        action=req.action,
+        quantity=req.quantity,
+        estimated_price=est_price,
+        reason="Interactive UI compliance stress test",
+    )
+    comp = ComplianceEngine(universe).validate(order, client, pf, prices)
+    return {
+        "approved": comp.approved,
+        "violations": comp.violations,
+        "checked_rules": comp.checked_rules,
+        "order": order.model_dump(mode="json"),
+        "client_restrictions": {
+            "risk_tolerance": client.risk_tolerance.value,
+            "restricted_sectors": client.restricted_sectors,
+            "restricted_tickers": client.restricted_tickers,
+            "max_single_asset_pct": client.max_single_asset_pct,
+            "equity_bounds": client.equity_bounds,
+            "min_cash_pct": client.min_cash_pct,
+        },
+    }

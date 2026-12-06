@@ -75,14 +75,19 @@
 
     /* Committed Navy Shell */
     header {
+      background: var(--navy);
+      color: var(--beige);
+      border-bottom: 1px solid rgba(198, 167, 94, 0.28);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 20px;
-      padding: 20px 32px;
-      background: var(--navy);
-      color: var(--beige);
-      border-bottom: 1px solid rgba(198, 167, 94, 0.28);
     }
 
     header h1 {
@@ -102,8 +107,8 @@
       font-family: var(--sans);
       color: var(--beige);
       font-weight: 400;
-      font-size: 13px;
-      letter-spacing: 0.02em;
+      font-size: 14px;
+      letter-spacing: 0;
       opacity: 0.88;
     }
 
@@ -111,10 +116,10 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 4px 12px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 500;
       white-space: nowrap;
       flex-shrink: 0;
       background: rgba(232, 220, 200, 0.10);
@@ -146,14 +151,21 @@
     }
 
     nav {
-      display: flex;
-      gap: 6px;
-      padding: 0 32px;
       background: var(--navy);
       border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      gap: 8px;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
     }
+    .nav-inner::-webkit-scrollbar { display: none; }
 
     nav button {
       position: relative;
@@ -163,7 +175,7 @@
       border-bottom: 2px solid transparent;
       padding: 12px 16px;
       font-family: var(--sans);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 500;
       cursor: pointer;
       white-space: nowrap;
@@ -177,12 +189,12 @@
 
     nav button.active {
       color: #FBF7F0;
-      font-weight: 600;
+      font-weight: 500;
       border-bottom-color: var(--gold);
     }
 
     main {
-      padding: 28px 32px 44px;
+      padding: 24px 32px 48px;
       max-width: 1440px;
       margin: 0 auto;
     }
@@ -220,38 +232,37 @@
     /* KPI Ledger Strip */
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 14px;
-      margin-bottom: 22px;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 24px;
     }
 
     .kpi {
       background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: 0 2px 8px rgba(31, 42, 68, 0.04);
-      transition: border-color var(--transition), box-shadow var(--transition);
+      padding: 16px 20px;
+      transition: background var(--transition);
     }
 
     .kpi:hover {
-      border-color: var(--gold);
-      box-shadow: 0 4px 14px rgba(31, 42, 68, 0.07);
+      background: #FFFDF9;
     }
 
     .kpi .label {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+      font-weight: 500;
+      letter-spacing: 0;
     }
 
     .kpi .val {
       font-family: var(--serif);
-      font-size: 25px;
-      font-weight: 700;
+      font-size: 26px;
+      font-weight: 500;
       line-height: 1.15;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
@@ -261,7 +272,7 @@
     .kpi .sub {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 6px;
+      margin-top: 4px;
       font-variant-numeric: tabular-nums;
     }
 
@@ -276,7 +287,13 @@
     .grid-2 {
       display: grid;
       grid-template-columns: 1.2fr 1fr;
-      gap: 18px;
+      gap: 20px;
+    }
+
+    .grid-overview {
+      display: grid;
+      grid-template-columns: 1.85fr 1fr;
+      gap: 20px;
     }
 
     .card {
@@ -284,8 +301,9 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
-      box-shadow: 0 2px 10px rgba(31, 42, 68, 0.04);
       min-width: 0;
+      display: flex;
+      flex-direction: column;
     }
 
     .card-head {
@@ -294,16 +312,16 @@
       justify-content: space-between;
       gap: 12px;
       padding-bottom: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
 
     .card h2 {
       font-family: var(--serif);
-      font-size: 17px;
-      font-weight: 600;
+      font-size: 18px;
+      font-weight: 500;
       color: var(--navy);
-      letter-spacing: -0.01em;
+      letter-spacing: 0;
     }
 
     .card .meta {
@@ -315,8 +333,8 @@
 
     .controls {
       display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
+      gap: 8px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
@@ -325,7 +343,8 @@
       color: var(--navy);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 12px;
+      height: 36px;
+      padding: 0 12px;
       font-size: 13px;
       font-family: var(--sans);
       transition: border-color var(--transition), background var(--transition);
@@ -341,6 +360,7 @@
     }
 
     .scroll {
+      flex: 1 1 auto;
       max-height: 540px;
       overflow: auto;
     }
@@ -354,21 +374,23 @@
 
     th, td {
       text-align: left;
-      padding: 10px 12px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--border);
-      vertical-align: top;
+      vertical-align: middle;
     }
+
+    th:first-child, td:first-child { padding-left: 4px; }
+    th:last-child, td:last-child { padding-right: 4px; }
 
     th {
       position: sticky;
       top: 0;
       z-index: 1;
       background: var(--panel-2);
-      color: var(--navy);
-      font-weight: 600;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 12px;
+      letter-spacing: 0;
       white-space: nowrap;
       border-bottom: 1px solid var(--border-strong);
     }
@@ -394,49 +416,29 @@
     }
 
     .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
       white-space: nowrap;
-      border: 1px solid transparent;
-    }
-    .pill.LOW {
-      background: rgba(15, 118, 110, 0.10);
-      color: var(--green);
-      border-color: rgba(15, 118, 110, 0.25);
-    }
-    .pill.MODERATE {
-      background: rgba(198, 167, 94, 0.20);
-      color: var(--gold-deep);
-      border-color: rgba(198, 167, 94, 0.48);
-    }
-    .pill.HIGH {
-      background: rgba(185, 28, 28, 0.10);
-      color: var(--red);
-      border-color: rgba(185, 28, 28, 0.25);
-    }
-    .pill.ORDER_FILLED {
-      background: rgba(15, 118, 110, 0.10);
-      color: var(--green);
-      border-color: rgba(15, 118, 110, 0.25);
-    }
-    .pill.ORDER_BLOCKED {
-      background: rgba(185, 28, 28, 0.10);
-      color: var(--red);
-      border-color: rgba(185, 28, 28, 0.25);
-    }
-    .pill.RISK_VETO {
-      background: rgba(180, 83, 9, 0.10);
-      color: var(--amber);
-      border-color: rgba(180, 83, 9, 0.25);
-    }
-    .pill.DAILY_RESEARCH {
-      background: rgba(31, 42, 68, 0.08);
       color: var(--navy);
-      border-color: rgba(31, 42, 68, 0.22);
     }
+    .pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    .pill.LOW,
+    .pill.ORDER_FILLED { color: var(--green); }
+    .pill.MODERATE { color: var(--gold-deep); }
+    .pill.HIGH,
+    .pill.ORDER_BLOCKED { color: var(--red); }
+    .pill.RISK_VETO { color: var(--amber); }
+    .pill.DAILY_RESEARCH { color: var(--navy); }
 
     pre.payload {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -457,12 +459,106 @@
 
     .chart-box { height: 360px; width: 100%; }
 
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(31, 42, 68, 0.04);
+    }
+    .action-desc {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 580px;
+    }
+    .action-desc strong { color: var(--navy); }
+    .action-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--navy);
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .btn:hover { background: #EFE7D4; border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--navy);
+      color: #FCF9F4;
+      border-color: var(--navy);
+    }
+    .btn-primary:hover { background: #2D3D61; border-color: #2D3D61; }
+    .btn-danger {
+      background: rgba(185, 28, 28, 0.08);
+      color: var(--red);
+      border-color: rgba(185, 28, 28, 0.25);
+    }
+    .btn-danger:hover { background: rgba(185, 28, 28, 0.14); }
+
+    .tester-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .tester-result {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .tester-result.blocked {
+      background: rgba(185, 28, 28, 0.07);
+      border-color: rgba(185, 28, 28, 0.28);
+    }
+    .tester-result.approved {
+      background: rgba(15, 118, 110, 0.08);
+      border-color: rgba(15, 118, 110, 0.28);
+    }
+    .mandate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+    .mandate-item .m-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .mandate-item .m-val { color: var(--navy); font-weight: 600; margin-top: 2px; }
+
     @media (max-width: 960px) {
-      .grid-2 { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-2,
+      .grid-overview { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 640px) {
-      header {
+      .header-inner {
         flex-direction: column;
         align-items: flex-start;
         gap: 10px;
@@ -470,11 +566,11 @@
       }
       header h1 { font-size: 20px; gap: 4px; }
       header .subtitle { font-size: 12px; }
-      nav { padding: 0 16px; }
+      .nav-inner { padding: 0 12px; gap: 4px; }
+      nav button { padding: 10px 12px; font-size: 12.5px; }
       main { padding: 16px 16px 28px; }
       .kpis {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .kpi { padding: 12px 14px; }
       .kpi .val { font-size: 20px; }
@@ -486,72 +582,137 @@
 </head>
 <body>
   <header>
-    <h1>
-      Autonomous Portfolio Management System
-      <span class="subtitle">50 Accounts · 2-Year Horizon</span>
-    </h1>
-    <div class="badge loading" id="compliance-badge" aria-live="polite">
-      <span class="status-dot" aria-hidden="true"></span>
-      <span id="compliance-badge-text">Loading simulation…</span>
+    <div class="header-inner">
+      <h1>
+        Autonomous Portfolio Management System
+        <span class="subtitle">50 Accounts · 2-Year Horizon</span>
+      </h1>
+      <div class="badge loading" id="compliance-badge" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="compliance-badge-text">Loading simulation</span>
+      </div>
     </div>
   </header>
 
   <nav role="tablist" aria-label="Dashboard sections">
-    <button role="tab" aria-selected="true" aria-controls="tab-overview" id="btn-tab-overview" class="active" onclick="switchTab('overview', this)">Overview &amp; Performance</button>
-    <button role="tab" aria-selected="false" aria-controls="tab-clients" id="btn-tab-clients" onclick="switchTab('clients', this)">50 Client Accounts</button>
-    <button role="tab" aria-selected="false" aria-controls="tab-agents" id="btn-tab-agents" onclick="switchTab('agents', this)">AI Agent &amp; Compliance Monitor</button>
+    <div class="nav-inner">
+      <button role="tab" aria-selected="true" aria-controls="tab-overview" id="btn-tab-overview" class="active" onclick="switchTab('overview', this)">Overview</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-clients" id="btn-tab-clients" onclick="switchTab('clients', this)">Client Accounts</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-agents" id="btn-tab-agents" onclick="switchTab('agents', this)">Agent Audit</button>
+    </div>
   </nav>
 
   <main>
     <div id="error-banner" class="error-banner hidden" role="alert">
-      <span id="error-message">Unable to load simulation results. Run <code>make run</code> and retry.</span>
+      <span id="error-message">Couldn’t load simulation data. Run <code>make run</code>, then retry.</span>
       <button type="button" class="btn-retry" onclick="init()">Retry</button>
     </div>
 
     <!-- OVERVIEW TAB -->
     <section id="tab-overview" role="tabpanel" aria-labelledby="btn-tab-overview">
+      <div class="action-bar">
+        <div class="action-desc" id="sim-context-line">
+          <strong>Autonomous 5-Agent Portfolio Simulation:</strong> Managing 50 isolated client accounts across 4 market regimes (Bull → Sideways → -22% Crash → Recovery) with unbypassable deterministic compliance.
+        </div>
+        <div class="action-controls">
+          <input id="sim-seed" type="number" value="2025" min="1" max="999999" style="width:92px;flex:0 0 auto;" title="Market seed" aria-label="Simulation seed" />
+          <button type="button" class="btn btn-primary" id="btn-run-sim" onclick="runLiveSimulation()">Re-Run Simulation</button>
+          <button type="button" class="btn btn-danger" onclick="toggleComplianceTester()">Test Compliance Gate</button>
+          <a class="btn" href="/export/clients.csv" download="client_reports.csv">Export CSV</a>
+          <a class="btn" href="/dashboard" target="_blank" rel="noopener">Plotly Report</a>
+        </div>
+      </div>
+
+      <div id="compliance-tester-panel" class="tester-panel hidden">
+        <div class="card-head" style="margin-bottom:10px;padding-bottom:8px;">
+          <h2>Live Compliance Gate Stress Test</h2>
+          <span class="meta">Deterministic pre-trade validation (cannot be bypassed by LLM)</span>
+        </div>
+        <div class="controls" style="margin-bottom:0;">
+          <select id="test-client-id" aria-label="Test client" style="min-width:120px;">
+            <option value="C002">C002 (Tobacco Restricted)</option>
+            <option value="C001">C001 (Low Risk)</option>
+            <option value="C003">C003 (Tobacco &amp; Alcohol Restricted)</option>
+            <option value="C004">C004 (Fossil Fuels Restricted)</option>
+          </select>
+          <select id="test-ticker" aria-label="Test ticker" style="min-width:140px;">
+            <option value="ITC_EQ">ITC_EQ (Tobacco)</option>
+            <option value="UBBL_EQ">UBBL_EQ (Alcohol)</option>
+            <option value="RELI_EQ">RELI_EQ (Fossil Fuels)</option>
+            <option value="HAL_EQ">HAL_EQ (Weapons/Defense)</option>
+            <option value="TCS_EQ">TCS_EQ (IT - Unrestricted)</option>
+          </select>
+          <input id="test-qty" type="number" value="50" min="1" style="width:90px;flex:0 0 auto;" aria-label="Order quantity" />
+          <button type="button" class="btn btn-primary" onclick="runComplianceTest()">Validate Order</button>
+        </div>
+        <div id="compliance-test-output" class="tester-result hidden"></div>
+      </div>
+
       <div class="kpis" id="kpi-grid">
         <div class="kpi skeleton"><div class="label">Total Final AUM</div><div class="val">₹00,00,00,000</div><div class="sub">Loading…</div></div>
         <div class="kpi skeleton"><div class="label">Aggregate Return</div><div class="val">00.0%</div><div class="sub">Loading…</div></div>
-        <div class="kpi skeleton"><div class="label">Avg Sharpe Ratio</div><div class="val">0.000</div><div class="sub">Loading…</div></div>
+        <div class="kpi skeleton"><div class="label">Average Sharpe Ratio</div><div class="val">0.246</div><div class="sub">Loading…</div></div>
         <div class="kpi skeleton"><div class="label">Orders Filled</div><div class="val">00,000</div><div class="sub">Loading…</div></div>
         <div class="kpi skeleton"><div class="label">Compliance Blocks</div><div class="val">000</div><div class="sub">Loading…</div></div>
-        <div class="kpi skeleton"><div class="label">RiskAgent Vetoes</div><div class="val">0,000</div><div class="sub">Loading…</div></div>
+        <div class="kpi skeleton"><div class="label">Risk Vetoes</div><div class="val">0,000</div><div class="sub">Loading…</div></div>
       </div>
 
-      <div class="grid-2">
+      <div class="grid-overview" style="margin-bottom:18px;">
         <div class="card">
           <div class="card-head">
             <h2>Aggregate AUM Curve</h2>
-            <span class="meta">50 Clients · 504 Trading Days</span>
+            <span class="meta" id="aum-range-meta">504 trading days</span>
           </div>
           <div id="chart-aum" class="chart-box"></div>
         </div>
         <div class="card">
           <div class="card-head">
-            <h2>Risk-Return Profile Across 50 Accounts</h2>
-            <span class="meta">CAGR vs. Annualized Vol</span>
+            <h2>Risk-Return Profile</h2>
+            <span class="meta">Annualized Volatility vs CAGR by Tier</span>
           </div>
           <div id="chart-scatter" class="chart-box"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Performance Breakdown by Risk Tier</h2>
+          <span class="meta">Aggregated across all 50 isolated client mandates</span>
+        </div>
+        <div class="scroll" style="max-height:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Risk Tier</th>
+                <th class="num">Accounts</th>
+                <th class="num">Initial AUM (₹)</th>
+                <th class="num">Final AUM (₹)</th>
+                <th class="num">Avg Return</th>
+                <th class="num">Avg Sharpe</th>
+                <th class="num">Avg Max DD</th>
+              </tr>
+            </thead>
+            <tbody id="tier-breakdown-tbody"></tbody>
+          </table>
         </div>
       </div>
     </section>
 
     <!-- CLIENTS TAB -->
     <section id="tab-clients" role="tabpanel" aria-labelledby="btn-tab-clients" class="hidden">
-      <div class="grid-2">
+      <div class="grid-overview">
         <div class="card">
           <div class="card-head">
             <h2>Client Portfolios</h2>
             <span class="meta" id="clients-count">50 accounts</span>
           </div>
           <div class="controls">
-            <input id="client-search" type="text" aria-label="Filter by Client ID" placeholder="Filter by Client ID (e.g. C001)…" oninput="renderClientsTable()" />
+            <input id="client-search" type="text" aria-label="Filter by Client ID" placeholder="Filter by client ID (C001)" oninput="renderClientsTable()" />
             <select id="tier-filter" aria-label="Filter by Risk Tier" onchange="renderClientsTable()">
-              <option value="">All Risk Tiers</option>
-              <option value="LOW">LOW</option>
-              <option value="MODERATE">MODERATE</option>
-              <option value="HIGH">HIGH</option>
+              <option value="">All risk tiers</option>
+              <option value="LOW">Low risk</option>
+              <option value="MODERATE">Moderate risk</option>
+              <option value="HIGH">High risk</option>
             </select>
           </div>
           <div class="scroll">
@@ -573,12 +734,13 @@
         </div>
         <div class="card">
           <div class="card-head">
-            <h2 id="client-detail-title">Select a client to inspect agent &amp; trade history</h2>
+            <h2 id="client-detail-title">Select a client account</h2>
             <span class="meta" id="client-events-count"></span>
           </div>
+          <div id="client-mandate-box" class="hidden"></div>
           <div class="scroll" id="client-events-box">
             <div class="empty-state">
-              Select any client row on the left to inspect RiskAgent vetoes, ComplianceEngine blocks, and ExecutionEngine fills for that account.
+              Select a client row to inspect its risk vetoes, compliance blocks, and executed trades.
             </div>
           </div>
         </div>
@@ -589,23 +751,23 @@
     <section id="tab-agents" role="tabpanel" aria-labelledby="btn-tab-agents" class="hidden">
       <div class="card">
         <div class="card-head">
-          <h2>Multi-Agent Coordination &amp; Compliance Audit Stream</h2>
+          <h2>Agent &amp; Compliance Audit Log</h2>
           <span class="meta" id="agent-events-count"></span>
         </div>
         <div class="controls">
           <select id="agent-filter" aria-label="Filter by Agent" onchange="loadAgentEvents()">
-            <option value="">All Agents</option>
+            <option value="">All agents</option>
             <option value="ResearchAgent">ResearchAgent</option>
             <option value="RiskAgent">RiskAgent</option>
             <option value="ComplianceEngine">ComplianceEngine</option>
             <option value="ExecutionEngine">ExecutionEngine</option>
           </select>
           <select id="event-type-filter" aria-label="Filter by Event Type" onchange="loadAgentEvents()">
-            <option value="">All Event Types</option>
-            <option value="DAILY_RESEARCH">DAILY_RESEARCH</option>
-            <option value="RISK_VETO">RISK_VETO</option>
-            <option value="ORDER_BLOCKED">ORDER_BLOCKED</option>
-            <option value="ORDER_FILLED">ORDER_FILLED</option>
+            <option value="">All event types</option>
+            <option value="DAILY_RESEARCH">Daily research</option>
+            <option value="RISK_VETO">Risk veto</option>
+            <option value="ORDER_BLOCKED">Order blocked</option>
+            <option value="ORDER_FILLED">Order filled</option>
           </select>
         </div>
         <div class="scroll">
@@ -738,17 +900,20 @@
         allClients = clients;
 
         const breaches = Number(summary.executed_compliance_breaches || 0);
+        const modeLabel = summary.llm_mode === "deterministic_fallback"
+          ? "Deterministic mode"
+          : String(summary.llm_mode || "Live").replace(/_/g, " ");
         badge.classList.remove("loading", "danger");
         if (breaches > 0) badge.classList.add("danger");
-        badgeText.textContent = `Compliance Breaches: ${breaches} · Mode: ${summary.llm_mode}`;
+        badgeText.textContent = `${breaches} ${breaches === 1 ? "Breach" : "Breaches"} · ${modeLabel}`;
 
         const kpis = [
           { label: "Total Final AUM", val: fmtINR(summary.total_final_aum), sub: `Initial: ${fmtINR(summary.total_initial_aum)}` },
           { label: "Aggregate Return", val: `${summary.aggregate_return_pct}%`, sub: `${summary.num_trading_days} trading days` },
-          { label: "Avg Sharpe Ratio", val: summary.avg_sharpe_ratio, sub: `Avg Max DD: ${summary.avg_max_drawdown_pct}%` },
+          { label: "Average Sharpe Ratio", val: summary.avg_sharpe_ratio, sub: `Avg max drawdown: ${summary.avg_max_drawdown_pct}%` },
           { label: "Orders Filled", val: Number(summary.total_orders_filled).toLocaleString("en-IN"), sub: `Failed: ${summary.total_orders_failed}` },
-          { label: "Compliance Blocks", val: Number(summary.total_orders_blocked_by_compliance).toLocaleString("en-IN"), sub: `Executed Breaches: ${breaches}` },
-          { label: "RiskAgent Vetoes", val: Number(summary.total_risk_vetoes).toLocaleString("en-IN"), sub: `Runtime: ${summary.elapsed_seconds}s` },
+          { label: "Compliance Blocks", val: Number(summary.total_orders_blocked_by_compliance).toLocaleString("en-IN"), sub: "Blocked pre-trade" },
+          { label: "Risk Vetoes", val: Number(summary.total_risk_vetoes).toLocaleString("en-IN"), sub: `Runtime: ${summary.elapsed_seconds}s` },
         ];
         document.getElementById("kpi-grid").innerHTML = kpis.map(k => `
           <div class="kpi">
@@ -777,47 +942,57 @@
             paper_bgcolor: "transparent",
             plot_bgcolor: "transparent",
             font: baseFont,
-            margin: { t: 8, r: 16, b: 36, l: 58 },
-            xaxis: { gridcolor: "#E7DEC9", zeroline: false },
-            yaxis: { gridcolor: "#E7DEC9", zeroline: false, tickprefix: "₹" }
+            margin: { t: 12, r: 16, b: 44, l: 64 },
+            xaxis: { gridcolor: "#E7DEC9", zeroline: false, tickpad: 6 },
+            yaxis: { gridcolor: "#E7DEC9", zeroline: false, tickprefix: "₹", tickpad: 6 }
           }, { responsive: true, displayModeBar: false });
 
-          const tiers = ["LOW", "MODERATE", "HIGH"];
-          const colors = { LOW: "#0F766E", MODERATE: "#C6A75E", HIGH: "#B91C1C" };
+          const tiers = [
+            { key: "LOW", label: "Low", color: "#0F766E" },
+            { key: "MODERATE", label: "Moderate", color: "#C6A75E" },
+            { key: "HIGH", label: "High", color: "#B91C1C" }
+          ];
           Plotly.newPlot("chart-scatter", tiers.map(t => {
-            const sub = clients.filter(c => c.risk_tolerance === t);
+            const sub = clients.filter(c => c.risk_tolerance === t.key);
             return {
               x: sub.map(c => c.annualized_vol_pct),
               y: sub.map(c => c.cagr_pct),
               text: sub.map(c => c.client_id),
-              name: t,
+              name: t.label,
               mode: "markers",
               type: "scatter",
               marker: {
                 size: 9,
-                color: colors[t],
+                color: t.color,
                 opacity: 0.9,
-                line: { width: 1, color: t === "MODERATE" ? "#7D5E1E" : "#FCF9F4" }
+                line: { width: 1, color: t.key === "MODERATE" ? "#7D5E1E" : "#FCF9F4" }
               },
-              hovertemplate: "<b>%{text}</b> (" + t + ")<br>Vol: %{x:.2f}%<br>CAGR: %{y:.2f}%<extra></extra>"
+              hovertemplate: "<b>%{text}</b> (" + t.label + ")<br>Vol: %{x:.2f}%<br>CAGR: %{y:.2f}%<extra></extra>"
             };
           }), {
             paper_bgcolor: "transparent",
             plot_bgcolor: "transparent",
             font: baseFont,
-            margin: { t: 8, r: 16, b: 44, l: 48 },
-            legend: { orientation: "h", y: 1.08, x: 0 },
-            xaxis: { title: "Annualized Vol (%)", gridcolor: "#E7DEC9", zeroline: false },
-            yaxis: { title: "CAGR (%)", gridcolor: "#E7DEC9", zeroline: false }
+            margin: { t: 28, r: 16, b: 44, l: 52 },
+            legend: { orientation: "h", y: 1.12, x: 0 },
+            xaxis: { title: "Annualized Vol (%)", gridcolor: "#E7DEC9", zeroline: false, tickpad: 6 },
+            yaxis: { title: "CAGR (%)", gridcolor: "#E7DEC9", zeroline: false, tickpad: 6 }
           }, { responsive: true, displayModeBar: false });
         }
 
         renderClientsTable();
+        renderTierBreakdown(clients);
+        if (aumCurve.length) {
+          const first = aumCurve[0];
+          const last = aumCurve[aumCurve.length - 1];
+          document.getElementById("aum-range-meta").textContent = `${first.date} → ${last.date} · Final Regime: ${last.regime}`;
+        }
       } catch (err) {
         badge.classList.remove("loading");
         badge.classList.add("danger");
         badgeText.textContent = "Simulation data unavailable";
-        document.getElementById("error-message").textContent = err.message || "Unable to load simulation results.";
+        const detail = err && err.message ? ` (${err.message})` : "";
+        document.getElementById("error-message").textContent = `Couldn’t load simulation data${detail}. Run \`make run\` in your terminal, then click Retry.`;
         banner.classList.remove("hidden");
       }
     }
@@ -832,7 +1007,7 @@
 
       const tbody = document.getElementById("clients-tbody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">No client accounts match the current filter.</div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">No client accounts match your current filters. Clear the search box or select All Risk Tiers.</div></td></tr>`;
         return;
       }
 
@@ -872,24 +1047,117 @@
       }
     });
 
+    function renderTierBreakdown(clients) {
+      const tiers = ["LOW", "MODERATE", "HIGH"];
+      const rows = tiers.map(t => {
+        const sub = clients.filter(c => c.risk_tolerance === t);
+        if (!sub.length) return "";
+        const initSum = sub.reduce((a, c) => a + Number(c.initial_capital), 0);
+        const finalSum = sub.reduce((a, c) => a + Number(c.final_value), 0);
+        const avgRet = sub.reduce((a, c) => a + Number(c.total_return_pct), 0) / sub.length;
+        const avgSharpe = sub.reduce((a, c) => a + Number(c.sharpe_ratio), 0) / sub.length;
+        const avgDd = sub.reduce((a, c) => a + Number(c.max_drawdown_pct), 0) / sub.length;
+        return `<tr>
+          <td><span class="pill ${t}">${t}</span></td>
+          <td class="num">${sub.length}</td>
+          <td class="num">${fmtINR(initSum)}</td>
+          <td class="num">${fmtINR(finalSum)}</td>
+          <td class="num" style="color:${avgRet >= 0 ? "var(--green)" : "var(--red)"};font-weight:600;">${avgRet.toFixed(2)}%</td>
+          <td class="num">${avgSharpe.toFixed(3)}</td>
+          <td class="num">${avgDd.toFixed(2)}%</td>
+        </tr>`;
+      }).join("");
+      document.getElementById("tier-breakdown-tbody").innerHTML = rows;
+    }
+
+    function toggleComplianceTester() {
+      document.getElementById("compliance-tester-panel").classList.toggle("hidden");
+    }
+
+    async function runLiveSimulation() {
+      const btn = document.getElementById("btn-run-sim");
+      const seed = Number(document.getElementById("sim-seed").value || 2025);
+      btn.disabled = true;
+      btn.textContent = "Running 50-Client Sim…";
+      try {
+        await fetch("/api/simulate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ days: 504, rebalance_every_days: 21, seed })
+        }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+        await init();
+      } catch (err) {
+        alert("Simulation failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Re-Run Simulation";
+      }
+    }
+
+    async function runComplianceTest() {
+      const clientId = document.getElementById("test-client-id").value;
+      const ticker = document.getElementById("test-ticker").value;
+      const quantity = Number(document.getElementById("test-qty").value || 50);
+      const outEl = document.getElementById("compliance-test-output");
+      outEl.classList.remove("hidden", "blocked", "approved");
+      outEl.innerHTML = "Validating against deterministic ComplianceEngine…";
+
+      try {
+        const res = await fetch("/api/test-compliance", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ client_id: clientId, ticker, action: "BUY", quantity })
+        }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+
+        if (res.approved) {
+          outEl.classList.add("approved");
+          outEl.innerHTML = `<strong>APPROVED:</strong> BUY ${quantity} ${escapeHtml(ticker)} for ${escapeHtml(clientId)} passed all ${res.checked_rules.length} deterministic rules.`;
+        } else {
+          outEl.classList.add("blocked");
+          const viols = res.violations.map(v => `<li>${escapeHtml(v)}</li>`).join("");
+          outEl.innerHTML = `<strong>BLOCKED BY COMPLIANCE ENGINE:</strong> BUY ${quantity} ${escapeHtml(ticker)} for ${escapeHtml(clientId)}<ul style="margin:6px 0 0 18px;">${viols}</ul>`;
+        }
+      } catch (err) {
+        outEl.classList.add("blocked");
+        outEl.textContent = "Test error: " + err.message;
+      }
+    }
+
     async function selectClient(clientId) {
       selectedClientId = clientId;
       renderClientsTable();
       document.getElementById("client-detail-title").textContent = `Audit & Trade History — ${clientId}`;
       const countEl = document.getElementById("client-events-count");
       const box = document.getElementById("client-events-box");
+      const mandateBox = document.getElementById("client-mandate-box");
       countEl.textContent = "Loading…";
       box.innerHTML = `<div class="empty-state">Loading audit history…</div>`;
 
       try {
-        const events = await fetchJson(`/clients/${encodeURIComponent(clientId)}/events?limit=80`);
+        const [profile, events] = await Promise.all([
+          fetchJson(`/clients/${encodeURIComponent(clientId)}/profile`),
+          fetchJson(`/clients/${encodeURIComponent(clientId)}/events?limit=80`),
+        ]);
+
+        const secRestr = profile.restricted_sectors?.length ? profile.restricted_sectors.join(", ") : "None";
+        const tickRestr = profile.restricted_tickers?.length ? profile.restricted_tickers.join(", ") : "None";
+        mandateBox.className = "mandate-grid";
+        mandateBox.innerHTML = `
+          <div class="mandate-item"><div class="m-label">Goal</div><div class="m-val">${escapeHtml(profile.investment_goal)}</div></div>
+          <div class="mandate-item"><div class="m-label">Restricted Sectors</div><div class="m-val">${escapeHtml(secRestr)}</div></div>
+          <div class="mandate-item"><div class="m-label">Restricted Tickers</div><div class="m-val">${escapeHtml(tickRestr)}</div></div>
+          <div class="mandate-item"><div class="m-label">Equity Bounds</div><div class="m-val">${(profile.equity_bounds[0]*100).toFixed(0)}% – ${(profile.equity_bounds[1]*100).toFixed(0)}%</div></div>
+          <div class="mandate-item"><div class="m-label">Min Cash Floor</div><div class="m-val">${(profile.min_cash_pct*100).toFixed(0)}%</div></div>
+          <div class="mandate-item"><div class="m-label">Max Single Asset</div><div class="m-val">${(profile.max_single_asset_pct*100).toFixed(0)}%</div></div>
+        `;
+
         countEl.textContent = `${events.length} recent events`;
         if (!events.length) {
           box.innerHTML = `<div class="empty-state">No events recorded for ${escapeHtml(clientId)}.</div>`;
           return;
         }
         box.innerHTML = `<table>
-          <thead><tr><th>Date</th><th>Agent</th><th>Event</th><th>Payload</th></tr></thead>
+          <thead><tr><th>Date</th><th>Agent</th><th>Event</th><th>Details</th></tr></thead>
           <tbody>
             ${events.map(e => `
               <tr>
@@ -903,7 +1171,7 @@
         </table>`;
       } catch (err) {
         countEl.textContent = "Error";
-        box.innerHTML = `<div class="empty-state">Failed to load events: ${escapeHtml(err.message)}</div>`;
+        box.innerHTML = `<div class="empty-state">Couldn’t load audit history for ${escapeHtml(clientId)} (${escapeHtml(err.message)}). Select the account again to retry.</div>`;
       }
     }
 
@@ -923,7 +1191,7 @@
         const events = await fetchJson(`/events?${params.toString()}`);
         countEl.textContent = `${events.length} events shown`;
         if (!events.length) {
-          tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">No agent events match the selected filters.</div></td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">No events match the selected agent and event type. Reset a filter to view more activity.</div></td></tr>`;
           return;
         }
         tbody.innerHTML = events.map(e => `
@@ -937,7 +1205,7 @@
         `).join("");
       } catch (err) {
         countEl.textContent = "Error";
-        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">Failed to load audit stream: ${escapeHtml(err.message)}</div></td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state">Couldn’t load the agent audit stream (${escapeHtml(err.message)}). Change a filter or refresh the page to retry.</div></td></tr>`;
       }
     }
 
