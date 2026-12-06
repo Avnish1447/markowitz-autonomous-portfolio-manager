@@ -1,8 +1,8 @@
 **Submission Header:** Problem 5 – Autonomous Portfolio Management System
-**Candidate Name:** [Your Full Name]
-**Institution & Roll Identifier:** [VIT | Your Roll Number]
-**GitHub Repository Link:** [Your GitHub Repository URL]
-**Target Commit Hash:** [Update with final `git rev-parse HEAD` before 5:00 PM IST]
+**Candidate Name:** Avnish Agrawal
+**Institution & Roll Identifier:** VIT | 23BAI10628
+**GitHub Repository Link:** https://github.com/Avnish1447/markowitz-autonomous-portfolio-manager
+**Target Commit Hash:** `8b804f732ecdb2fe5f733d0159fbcbd57cdf8fa6`
 
 ## 1. Problem Definition
 Manage 50 heterogeneous client accounts simultaneously over a two-year (504-trading-day) simulated market horizon. Each account has isolated capital, risk tolerance (`LOW`, `MODERATE`, `HIGH`), sector/ticker restrictions, concentration limits, and liquidity floors. The system must autonomously research markets, assess risk, rebalance portfolios, and execute trades with **zero compliance breaches or unsuitable trades**.
@@ -18,8 +18,9 @@ Manage 50 heterogeneous client accounts simultaneously over a two-year (504-trad
 
 ## 3. User Interface Design
 - **One-Command CLI (`make run` / `docker run`):** Runs `pytest` invariants + full 2-year simulation and prints JSON benchmarks.
-- **Interactive Plotly Dashboard (`output/dashboard.html`):** Visualizes aggregate AUM curve, risk-return scatter by tier, return distribution, and max drawdown boxplots.
-- **FastAPI Inspection API (`make serve`):** Exposes `/summary`, `/clients`, `/clients/{id}/events`, and `/dashboard`.
+- **Interactive Web App (`make serve` at `/`):** Full multi-tab FastAPI UI (`src/api/ui.html`) with live simulation runner (`POST /api/simulate`), interactive compliance stress tester (`POST /api/test-compliance`), client account mandate explorer, and audit monitor.
+- **Interactive Plotly Dashboard (`output/dashboard.html` / `/dashboard`):** Visualizes aggregate AUM curve, risk-return scatter by tier, return distribution, and max drawdown boxplots.
+- **Inspection & Export API:** Exposes `/summary`, `/aum-curve`, `/clients`, `/clients/{id}/profile`, `/events`, `/clients/{id}/events`, `/export/clients.csv`, and `/export/summary.json`.
 
 ## 4. System Architecture & Technical Approach
 - **Zero Look-Ahead Data Feed:** `MarketDataFeed.history_as_of(date)` enforces `date <= current_cursor`, raising `LookAheadBiasError` on future queries, and flags `NaN`/missing prices safely.
@@ -34,8 +35,8 @@ Guaranteed invariants verified in `tests/test_invariants.py` and `tests/test_adv
 - **Edge/Adversarial Cases:** -30% flash-crash risk vetoes, `NaN`/zero-price day handling, insufficient-cash order rejection, and out-of-sample randomized market runs.
 
 ## 6. Empirical Benchmarks & Performance Metrics
-Measured locally (Python 3.12, deterministic fallback mode, 50 clients × 504 trading days, 4-regime synthetic Cholesky market data):
-- **Execution Time:** `18.053s` (16/16 `pytest` tests in `21.66s`).
+Measured locally (Python 3.12, deterministic fallback mode, 50 clients × 504 trading days, 4-regime synthetic Cholesky market data, recorded in `output/summary.json`):
+- **Execution Time:** `20.864s` simulation runtime (`37` tests across `tests/`).
 - **Aggregate AUM:** ₹114,300,000 → ₹136,107,407.74 (**+19.08%** total return).
 - **Risk Metrics:** Avg Sharpe Ratio `0.246` (6% risk-free baseline); Avg Max Drawdown `8.49%`.
 - **Execution & Compliance:** `13,907` orders filled, `632` orders blocked by `ComplianceEngine`, `500` `RiskAgent` vetoes, `0` failed orders, **`0` executed compliance breaches**.
