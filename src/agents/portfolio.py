@@ -167,11 +167,12 @@ class PortfolioAgent:
     ) -> tuple[list[ProposedOrder], dict[str, float] | None]:
         """Compute proposed rebalance orders and target weights without mutating portfolio."""
         prices = snapshot.prices
-        total_val = portfolio.total_value(prices)
+        val_prices = snapshot.valuation_prices or snapshot.prices
+        total_val = portfolio.total_value(val_prices)
         if total_val <= 0:
             return [], None
 
-        current_w = portfolio.current_weights(prices)
+        current_w = portfolio.current_weights(val_prices)
         is_initial = len(portfolio.holdings) == 0
 
         # Avoid redundant daily SLSQP solves during sustained CRASH/veto regimes once already de-risked
